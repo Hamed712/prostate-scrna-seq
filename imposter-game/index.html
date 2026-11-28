@@ -319,7 +319,7 @@
       ["Birthday song", "Fire alarm"]
     ] }
   ];
-  var ALL = 'all';
+  var ALL_IDS = CATEGORIES.map(function (c) { return c.id; });
   var PAIRS = [];  // flat list: { id: 'food:0', cat: 'food', words: [a, b] }
   var CAT_NAME = {};
   CATEGORIES.forEach(function (c) {
@@ -328,7 +328,14 @@
   });
   var PAIR_BY_ID = {};
   PAIRS.forEach(function (p) { PAIR_BY_ID[p.id] = p; });
-  function poolFor(cat) { return PAIRS.filter(function (p) { return cat === ALL || p.cat === cat; }); }
+  function poolFor(cats) { return PAIRS.filter(function (p) { return cats.indexOf(p.cat) >= 0; }); }
+  function isAll(cats) { return cats.length === ALL_IDS.length; }
+  // Keep only known ids, in the list's order; an empty choice means Everything.
+  function cleanCats(cats) {
+    var out = ALL_IDS.filter(function (id) { return Array.isArray(cats) && cats.indexOf(id) >= 0; });
+    return out.length ? out : ALL_IDS.slice();
+  }
+  function catNames(cats) { return cats.map(function (id) { return CAT_NAME[id]; }).join(', '); }
 
   var MIN_PLAYERS = 3, MAX_PLAYERS = 10, DEFAULT_PLAYERS = 6, CLUE_ROUNDS = 2;
   var STORE_KEY = 'imposterWordGame.v1';
@@ -375,7 +382,9 @@
     score.rounds = saved.score.rounds | 0;
     for (var si = 0; si < MAX_PLAYERS; si++) score.players[si] = saved.score.players[si] | 0;
   }
-  var category = saved.category === ALL || CAT_NAME[saved.category] ? saved.category : ALL;
+  // Selected categories. All of them selected = "Everything".
+  var selected = cleanCats(Array.isArray(saved.categories) ? saved.categories :
+    (CAT_NAME[saved.category] ? [saved.category] : null));
   var used = {};            // ids of pairs already played (since their pool last reset)
   if (Array.isArray(saved.used)) saved.used.forEach(function (id) { if (PAIR_BY_ID[id]) used[id] = true; });
   var lastPair = PAIR_BY_ID[saved.lastPair] ? saved.lastPair : null;
@@ -383,20 +392,20 @@
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        players: players, score: score, category: category, used: Object.keys(used), lastPair: lastPair
+        players: players, score: score, categories: selected, used: Object.keys(used), lastPair: lastPair
       }));
     } catch (e) { /* storage unavailable (e.g. private mode): game still works */ }
   }
 
-  function unusedIn(cat) { return poolFor(cat).filter(function (p) { return !used[p.id]; }); }
+  function unusedIn(cats) { return poolFor(cats).filter(function (p) { return !used[p.id]; }); }
 
-  // Draw a random pair from the chosen category that hasn't been played yet.
-  // Once every pair in it has been played, that category starts over, and the
+  // Draw a random pair from the selected categories that hasn't been played yet.
+  // Once every pair in the selection has been played, it starts over, and the
   // pair just played is never drawn twice in a row.
   function drawPair() {
-    var fresh = unusedIn(category);
+    var fresh = unusedIn(selected);
     if (!fresh.length) {
-      var pool = poolFor(category);
+      var pool = poolFor(selected);
       pool.forEach(function (p) { delete used[p.id]; });
       fresh = pool.length > 1 ? pool.filter(function (p) { return p.id !== lastPair; }) : pool;
     }
@@ -426,7 +435,7 @@
     var flip = randInt(2) === 1;
     round = {
       n: players,
-      category: category,
+      cats: selected.slice(),
       pairCat: pair.cat,
       groupWord: flip ? pair.words[1] : pair.words[0],
       imposterWord: flip ? pair.words[0] : pair.words[1],
@@ -520,11 +529,12 @@
 
   var views = {
     setup: function () {
-      var left = unusedIn(category).length || poolFor(category).length, total = poolFor(category).length;
-      var cats = '<button class="cat all' + (category === ALL ? ' sel' : '') + '" data-action="cat" data-cat="all" aria-pressed="' + (category === ALL) + '">' +
+      var all = isAll(selected), total = poolFor(selected).length;
+      var left = unusedIn(selected).length || total;
+      var cats = '<button class="cat all' + (all ? ' sel' : '') + '" data-action="cat" data-cat="all" aria-pressed="' + all + '">' +
         '<span class="cn">Everything</span><span class="cc">Random mix of all ' + PAIRS.length + ' pairs</span></button>';
       CATEGORIES.forEach(function (c) {
-        var sel = category === c.id;
+        var sel = !all && selected.indexOf(c.id) >= 0;
         cats += '<button class="cat' + (sel ? ' sel' : '') + '" data-action="cat" data-cat="' + c.id + '" aria-pressed="' + sel + '">' +
           '<span class="cn">' + esc(c.name) + '</span><span class="cc">' + c.pairs.length + ' pairs</span></button>';
       });
@@ -540,19 +550,23 @@
           '</div>' +
           '<p class="sub small center" style="margin-top:8px">' + (players - 1) + ' share a word · 1 imposter has a different one</p>' +
         '</div>' +
-        '<div class="card"><div class="label">Category</div><div class="cats" id="cats">' + cats + '</div></div>' +
+        '<div class="card"><div class="label">Categories</div><div class="cats" id="cats">' + cats + '</div>' +
+          '<p class="sub small" id="cat-summary" style="margin-top:12px">' + (all ?
+            'Tap categories to play only those. Pick as many as you like.' :
+            selected.length + ' categor' + (selected.length === 1 ? 'y' : 'ies') + ' selected · ' + total + ' pairs. Tap again to remove.') +
+          '</p></div>' +
         '<button class="btn" data-action="start">Start round</button>' +
         (score.rounds > 0 ? scoreboard() +
           '<button class="link" data-action="reset" style="align-self:center">Reset score</button>' : '') +
         '<details class="card"><summary>How to play</summary><ol>' +
-          '<li>Pick a category, or <b>Everything</b> for a random mix.</li>' +
+          '<li>Pick one or more categories, or <b>Everything</b> for a random mix.</li>' +
           '<li>Pass the phone around. Each player taps their number, memorises their word, then taps <b>Hide</b>.</li>' +
           '<li>Nobody is told who the imposter is. The imposter doesn\'t know it either!</li>' +
           '<li>Starting from the chosen player and going around in order, everyone says <b>one word</b> as a clue, for <b>2 rounds</b>.</li>' +
           '<li>Vote on who has the different word. Select the player with the most votes.</li>' +
           '<li>The group wins only if they voted out the imposter.</li>' +
         '</ol></details>' +
-        '<p class="sub small center" id="deck-left">' + left + ' of ' + total + ' pairs left in ' + esc(category === ALL ? 'Everything' : CAT_NAME[category]) + ' before any repeat</p>' +
+        '<p class="sub small center" id="deck-left">' + left + ' of ' + total + ' pairs left in ' + (all ? 'Everything' : selected.length === 1 ? esc(CAT_NAME[selected[0]]) : 'your mix') + ' before any repeat</p>' +
       '</div>';
     },
 
@@ -588,7 +602,8 @@
       var r = round.clueRound, final = r >= CLUE_ROUNDS;
       return '<div class="screen center">' +
         '<p class="sub">Everyone has seen their word.' +
-          (round.category === ALL ? '' : ' Category: <b>' + esc(CAT_NAME[round.category]) + '</b>') + '</p>' +
+          (isAll(round.cats) ? '' : ' <span id="cat-hint">' + (round.cats.length === 1 ? 'Category' : 'Categories') +
+            ': <b>' + esc(catNames(round.cats)) + '</b></span>') + '</p>' +
         '<h2 id="starter">Player ' + s + ' starts</h2>' +
         '<div class="card stack">' +
           '<div class="label" id="clue-round" style="margin:0">Clue round ' + r + ' of ' + CLUE_ROUNDS + '</div>' +
@@ -664,8 +679,11 @@
         players = clampPlayers(players + (a === 'inc' ? 1 : -1));
         save(); render(); break;
       case 'cat':
-        category = el.getAttribute('data-cat');
-        if (category !== ALL && !CAT_NAME[category]) category = ALL;
+        var id = el.getAttribute('data-cat');
+        if (id === 'all' || !CAT_NAME[id]) selected = ALL_IDS.slice();          // Everything
+        else if (isAll(selected)) selected = [id];                              // from Everything: just this one
+        else if (selected.indexOf(id) >= 0) selected = cleanCats(selected.filter(function (x) { return x !== id; }));
+        else selected = cleanCats(selected.concat([id]));                       // all picked = Everything
         save(); render(); break;
       case 'start': case 'newRound':
         startRound(); break;
