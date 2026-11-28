@@ -8,6 +8,7 @@
 <title>Imposter: Pass-the-Phone Word Game</title>
 <style>
   :root {
+    color-scheme: dark;
     --bg: #0f172a;
     --panel: #1e293b;
     --panel-2: #2b3a52;
@@ -156,6 +157,16 @@
   details[open] summary::after { content: " –"; }
   details ol { color: var(--muted); padding-left: 22px; line-height: 1.5; margin: 12px 0 0; font-size: 16px; }
   details li { margin-bottom: 6px; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 10; background: rgba(2, 6, 23, .78);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .sheet { width: 100%; max-width: 420px; background: var(--panel); border-radius: var(--radius); padding: 24px; }
+  .sheet p { font-size: 20px; font-weight: 700; margin: 0 0 20px; text-align: center; line-height: 1.35; }
+  .sheet .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet .btn { font-size: 19px; padding: 16px 10px; white-space: nowrap; }
+  .btn.danger { background: var(--bad); }
 
   .stack { display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; justify-content: space-between; align-items: center; }
@@ -311,6 +322,13 @@
   var screen = 'setup';     // setup | pass | reveal | clues | vote | result
   var round = null;
   var lockUntil = 0;        // guards against accidental double taps between screens
+  var confirmBox = null;    // in-page confirmation {text, yes, onYes}; native confirm() is often blocked
+
+  function askConfirm(text, yesLabel, onYes) {
+    confirmBox = { text: text, yes: yesLabel, onYes: onYes };
+    lockUntil = now() + 250;
+    render();
+  }
 
   function startRound() {
     var pair = PAIRS[drawPair()];
@@ -358,6 +376,7 @@
 
   function go(next, lockMs) {
     screen = next;
+    confirmBox = null;
     lockUntil = now() + (lockMs || 250);
     render();
     window.scrollTo(0, 0);
@@ -517,7 +536,12 @@
   };
 
   function render() {
-    app.innerHTML = topBar() + views[screen]();
+    app.innerHTML = topBar() + views[screen]() + (confirmBox ?
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-text">' +
+        '<div class="sheet"><p id="confirm-text">' + esc(confirmBox.text) + '</p>' +
+        '<div class="btns"><button class="btn secondary" data-action="confirmNo">Cancel</button>' +
+        '<button class="btn danger" data-action="confirmYes">' + esc(confirmBox.yes) + '</button></div></div>' +
+      '</div>' : '');
   }
 
   // ---------------------------------------------------------------------------
@@ -529,6 +553,7 @@
     armBackTrap();
     if (now() < lockUntil) return;
     var a = el.getAttribute('data-action');
+    if (confirmBox && a !== 'confirmYes' && a !== 'confirmNo') return;
 
     switch (a) {
       case 'inc': case 'dec':
@@ -553,11 +578,19 @@
       case 'home':
         round = null; go('setup'); break;
       case 'quit':
-        if (window.confirm('End this round? It won\'t count toward the score.')) { round = null; go('setup'); }
+        askConfirm('End this round? It won\'t count toward the score.', 'End round',
+          function () { round = null; go('setup'); });
         break;
       case 'reset':
-        if (window.confirm('Reset the score to zero?')) { score = blankScore(); save(); render(); }
+        askConfirm('Reset the score to zero?', 'Reset',
+          function () { score = blankScore(); save(); render(); });
         break;
+      case 'confirmYes':
+        var cb = confirmBox && confirmBox.onYes; confirmBox = null;
+        if (cb) cb(); else render();
+        break;
+      case 'confirmNo':
+        confirmBox = null; render(); break;
     }
   });
 
