@@ -1,26 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#1c1030">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Imposter: Pass-the-Phone Word Game</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imposter Vb2">
+<meta name="description" content="Imposter Vb2: a pass-the-phone word game in English and Farsi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1030'/%3E%3Cpath d='M6 22c10-7 20-5 26 2 6-7 16-9 26-2 2 14-6 24-16 24-5 0-8-4-10-7-2 3-5 7-10 7C12 46 4 36 6 22z' fill='%23ff5a5f'/%3E%3Cellipse cx='21' cy='31' rx='6' ry='4' fill='%231c1030'/%3E%3Cellipse cx='43' cy='31' rx='6' ry='4' fill='%231c1030'/%3E%3C/svg%3E">
+<title>Imposter Vb2</title>
 <style>
+  /*
+    VOICE   Loud, playful party game; short sentences, big type.
+    IDEA    A deck of secret cards dealt around a table.
+    PICTURE Striped card back with the player's number; cream card face with the word.
+    COLOUR  Deep plum table, coral cards, sunny-yellow highlights.
+    LAYOUT  One phone-width column; one big action per screen.
+  */
   :root {
     color-scheme: dark;
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-2: #2b3a52;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #6366f1;
-    --accent-2: #a5b4fc;
-    --good: #16a34a;
-    --bad: #dc2626;
+    --bg: #1c1030;
+    --panel: #2a1b44;
+    --panel-2: #3b2a5e;
+    --text: #fff7ee;
+    --muted: #c9bbe2;
+    --accent: #ff5a5f;
+    --accent-2: #ff7c80;
+    --sun: #ffc93c;
+    --card: #fffaf2;
+    --card-ink: #1c1030;
+    --good: #22a565;
+    --bad: #e8434a;
     --radius: 20px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--bg);
@@ -31,157 +45,164 @@
     -webkit-user-select: none;
     user-select: none;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
+  html[lang="fa"] body { font-family: Vazirmatn, "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; }
   #app {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
+    max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
     padding: calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
   }
   .top {
     display: flex; justify-content: space-between; align-items: center;
     min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600;
   }
-  .screen {
-    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px;
-    padding: 8px 0;
-  }
+  .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 8px 0; }
   .center { text-align: center; }
-  h1 { font-size: 48px; margin: 0; letter-spacing: -0.02em; }
-  h2 { font-size: 34px; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
-  .sub { color: var(--muted); font-size: 17px; line-height: 1.45; margin: 0; }
+  h1 { font-size: 44px; margin: 0; letter-spacing: -0.02em; line-height: 1.05; }
+  h2 { font-size: 32px; margin: 0; line-height: 1.15; text-wrap: balance; }
+  .sub { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
   .small { font-size: 14px; }
   b, strong { color: var(--text); }
 
+  /* Header */
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand svg { width: 72px; height: 46px; flex: none; }
+  .badge {
+    display: inline-block; background: var(--sun); color: var(--card-ink); font-size: 15px; font-weight: 800;
+    border-radius: 8px; padding: 3px 8px; vertical-align: 10px; margin-inline-start: 8px; direction: ltr;
+  }
+
+  /* Buttons */
   .btn {
-    display: block; width: 100%; min-height: 68px; padding: 18px 20px;
-    border: 0; border-radius: var(--radius);
-    background: var(--accent); color: #fff;
-    font: inherit; font-size: 22px; font-weight: 700;
-    cursor: pointer; transition: transform .08s, opacity .15s;
+    display: block; width: 100%; min-height: 68px; padding: 18px 20px; border: 0; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font: inherit; font-size: 22px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 0 #b8343a; transition: transform .08s, box-shadow .08s, opacity .15s;
   }
-  .btn:active { transform: scale(.98); }
-  .btn:disabled { opacity: .35; cursor: default; transform: none; }
-  .btn.secondary { background: var(--panel-2); }
-  .btn.ghost {
-    background: transparent; border: 2px solid var(--panel-2); color: var(--muted);
-    font-size: 18px; min-height: 58px;
-  }
-  .link {
-    background: none; border: 0; padding: 10px 6px; color: var(--muted);
-    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-  }
-  .link:active { color: var(--text); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8343a; }
+  .btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: 0 6px 0 #b8343a; }
+  .btn.ghost { background: transparent; border: 2px solid var(--panel-2); color: var(--muted); font-size: 18px; min-height: 58px; box-shadow: none; }
+  .btn.secondary { background: var(--panel-2); box-shadow: 0 6px 0 #241838; }
+  .btn.danger { background: var(--bad); }
+  .link { background: none; border: 0; padding: 10px 6px; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
-  .card { background: var(--panel); border-radius: var(--radius); padding: 20px; }
-  .label {
-    color: var(--muted); font-size: 13px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px;
-  }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 18px; }
+  .label { color: var(--muted); font-size: 14px; font-weight: 800; margin-bottom: 10px; }
 
-  /* Player-count stepper */
-  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  /* Segmented controls (language, level) */
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; background: var(--bg); border-radius: 14px; padding: 5px; }
+  .seg button {
+    min-height: 48px; border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+    font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .seg button.sel { background: var(--sun); color: var(--card-ink); }
+  .levelnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+
+  /* Steppers */
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .stepper button {
-    width: 76px; height: 76px; border-radius: 50%; border: 0;
-    background: var(--panel-2); color: #fff; font: inherit; font-size: 40px; font-weight: 700;
-    cursor: pointer;
+    width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--panel-2); color: #fff;
+    font: inherit; font-size: 28px; font-weight: 800; cursor: pointer; flex: none;
   }
   .stepper button:disabled { opacity: .3; }
-  .stepper .val { font-size: 64px; font-weight: 800; text-align: center; min-width: 90px; }
+  .stepper .val { font-size: 40px; font-weight: 900; text-align: center; flex: 1; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .split .card { padding: 16px 12px; }
 
-  /* Pass screen number button */
-  .bignum {
-    width: min(64vw, 250px); height: min(64vw, 250px); margin: 8px auto;
-    border-radius: 50%; border: 0; cursor: pointer;
-    background: radial-gradient(circle at 30% 25%, #818cf8, var(--accent) 60%, #4338ca);
-    color: #fff; font: inherit; font-size: min(32vw, 128px); font-weight: 800;
-    box-shadow: 0 18px 50px rgba(99, 102, 241, .35);
-    display: flex; align-items: center; justify-content: center;
+  /* Category picker */
+  .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat {
+    min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 3px solid transparent;
+    background: var(--panel-2); color: var(--text); font: inherit; text-align: start; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
   }
-  .bignum:active { transform: scale(.97); }
+  .cat.all { grid-column: 1 / -1; }
+  .cat .cn { font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .cat .cc { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .cat.sel { border-color: var(--sun); background: #6b2a4f; }
+  .cat.sel .cc { color: var(--sun); }
+
+  /* Pass screen: the card back is the player's button */
+  .cardback {
+    width: min(62vw, 240px); aspect-ratio: 5 / 7; margin: 6px auto; border-radius: 24px; cursor: pointer;
+    border: 8px solid var(--card); background: repeating-linear-gradient(45deg, var(--accent) 0 16px, var(--accent-2) 16px 32px);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 0;
+    font: inherit;
+  }
+  .cardback .num {
+    width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--card); color: var(--card-ink);
+    display: flex; align-items: center; justify-content: center; font-size: min(22vw, 92px); font-weight: 900;
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08);
+  }
+  .cardback:active { transform: scale(.97); }
+
+  /* Reveal screen: card face */
+  .cardface {
+    background: var(--card); color: var(--card-ink); border-radius: 24px; padding: 26px 18px 40px; text-align: center;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, .45); animation: flip .32s ease-out;
+  }
+  .cardface .tag2 { font-size: 14px; font-weight: 800; color: #8a5a6e; }
+  .word { font-size: clamp(38px, 12vw, 70px); font-weight: 900; line-height: 1.15; word-break: break-word; margin-top: 22px; }
+  @keyframes flip { from { transform: perspective(800px) rotateY(80deg); opacity: .2; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .cardface { animation: none; } }
 
   .dots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--panel-2); }
   .dot.done { background: var(--accent-2); }
-  .dot.now { background: #fff; }
-
-  .word {
-    font-size: clamp(40px, 13vw, 76px); font-weight: 800; text-align: center;
-    word-break: break-word; line-height: 1.1; padding: 40px 16px;
-  }
+  .dot.now { background: var(--sun); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .chip {
-    background: var(--panel-2); border-radius: 999px; padding: 8px 14px;
-    font-size: 17px; font-weight: 700;
-  }
-  .chip.first { background: var(--accent); }
+  .chip { background: var(--panel-2); border-radius: 999px; padding: 8px 14px; font-size: 17px; font-weight: 800; }
+  .chip.first { background: var(--sun); color: var(--card-ink); }
   .arrow { color: var(--muted); align-self: center; }
 
+  /* Vote */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
   .pick {
-    height: 92px; border-radius: 18px; border: 3px solid transparent;
-    background: var(--panel-2); color: #fff; font: inherit; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    height: 92px; border-radius: 18px; border: 3px solid transparent; background: var(--panel-2); color: #fff;
+    font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   }
-  .pick .n { font-size: 34px; font-weight: 800; line-height: 1; }
-  .pick .t { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .pick.sel { border-color: var(--accent-2); background: #3730a3; }
-  .pick.sel .t { color: var(--accent-2); }
+  .pick .n { font-size: 34px; font-weight: 900; line-height: 1; }
+  .pick .t { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .pick.sel { border-color: var(--sun); background: #6b2a4f; }
+  .pick.sel .t { color: var(--sun); }
 
+  /* Result */
   .banner { border-radius: var(--radius); padding: 22px; text-align: center; }
   .banner.good { background: var(--good); }
   .banner.bad { background: var(--bad); }
-  .banner .big { font-size: 36px; font-weight: 800; }
-  .banner .why { font-size: 17px; margin-top: 6px; opacity: .95; }
-
-  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .banner .big { font-size: 34px; font-weight: 900; }
+  .banner .why { font-size: 17px; margin-top: 6px; }
+  .words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .words .card { text-align: center; padding: 16px 10px; }
-  .words .w { font-size: 26px; font-weight: 800; word-break: break-word; }
+  .words .w { font-size: 24px; font-weight: 900; word-break: break-word; }
+  .words .card.face { background: var(--card); color: var(--card-ink); }
+  .words .card.face .label { color: #8a5a6e; }
+  .big-name { font-size: 32px; font-weight: 900; line-height: 1.2; }
 
-  .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; margin-bottom: 14px; }
-  .tally .num { font-size: 40px; font-weight: 800; display: block; }
+  /* Score */
+  .tally { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; text-align: center; margin-bottom: 14px; }
+  .tally .num { font-size: 40px; font-weight: 900; display: block; }
   .tally .cap { color: var(--muted); font-size: 14px; font-weight: 700; }
-  .plist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .plist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 18px; }
   .prow { display: flex; justify-content: space-between; gap: 8px; font-size: 17px; padding: 6px 0; border-bottom: 1px solid var(--panel-2); }
-  .prow.lead span:last-child { color: var(--accent-2); font-weight: 800; }
   .prow > span:first-child { white-space: nowrap; }
-  .tag { font-size: 11px; background: var(--bad); border-radius: 6px; padding: 2px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 800; letter-spacing: .04em; }
+  .prow.lead > span:last-child { color: var(--sun); font-weight: 900; }
+  .tag { font-size: 11px; background: var(--bad); border-radius: 6px; padding: 2px 5px; margin-inline-start: 6px; vertical-align: 2px; font-weight: 800; }
 
-  details summary { font-size: 18px; font-weight: 700; cursor: pointer; list-style: none; }
+  details summary { font-size: 18px; font-weight: 800; cursor: pointer; list-style: none; }
   details summary::-webkit-details-marker { display: none; }
   details summary::after { content: " +"; color: var(--muted); }
   details[open] summary::after { content: " –"; }
-  details ol { color: var(--muted); padding-left: 22px; line-height: 1.5; margin: 12px 0 0; font-size: 16px; }
+  details ol { color: var(--muted); padding-inline-start: 22px; line-height: 1.55; margin: 12px 0 0; font-size: 16px; }
   details li { margin-bottom: 6px; }
 
-  .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .cat {
-    min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent;
-    background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer;
-    display: flex; flex-direction: column; justify-content: center; gap: 2px;
-  }
-  .cat.all { grid-column: 1 / -1; }
-  .cat .cn { font-size: 17px; font-weight: 700; line-height: 1.2; }
-  .cat .cc { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .cat.sel { border-color: var(--accent-2); background: #3730a3; }
-  .cat.sel .cc { color: var(--accent-2); }
-
-  .modal {
-    position: fixed; inset: 0; z-index: 10; background: rgba(2, 6, 23, .78);
-    display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
+  .modal { position: fixed; inset: 0; z-index: 10; background: rgba(10, 4, 20, .8); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .sheet { width: 100%; max-width: 420px; background: var(--panel); border-radius: var(--radius); padding: 24px; }
-  .sheet p { font-size: 20px; font-weight: 700; margin: 0 0 20px; text-align: center; line-height: 1.35; }
-  .sheet .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet p { font-size: 20px; font-weight: 800; margin: 0 0 20px; text-align: center; line-height: 1.4; }
+  .sheet .btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .sheet .btn { font-size: 19px; padding: 16px 10px; white-space: nowrap; }
-  .btn.danger { background: var(--bad); }
-
-  .stack { display: flex; flex-direction: column; gap: 12px; }
-  .row { display: flex; justify-content: space-between; align-items: center; }
 </style>
 </head>
 <body>
@@ -193,152 +214,252 @@
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // Word pairs by category: each pair is two similar but different words.
-  // Which side goes to the group vs. the imposter is randomised every round.
+  // Words. 5 categories x 3 levels x 12 pairs, each in English and Farsi:
+  //   [English word A, English word B, Farsi word A, Farsi word B]
+  // easy   = clearly different words from the same category
+  // medium = related words
+  // hard   = very close words (but not synonyms)
   // ---------------------------------------------------------------------------
   var CATEGORIES = [
-    { id: "food", name: "Food & Drink", pairs: [
-      ["Jam", "Jelly"], ["Cupcake", "Muffin"], ["Smoothie", "Milkshake"],
-      ["Kebab", "Gyro"], ["Pickle", "Olive"], ["Fondue", "Hot pot"],
-      ["Nachos", "Cheese fries"], ["Cheesecake", "Tiramisu"], ["Gummy bears", "Jelly beans"],
-      ["Popsicle", "Slushie"], ["Cotton candy", "Marshmallow"], ["Leftovers", "Takeout"],
-      ["Corn dog", "Pigs in a blanket"], ["Mayonnaise", "Sour cream"], ["Wasabi", "Hot sauce"],
-      ["Kombucha", "Sparkling water"], ["Fortune cookie", "Christmas cracker"], ["Brussels sprouts", "Broccoli"],
-      ["Instant noodles", "Cup of soup"], ["Breakfast in bed", "Brunch"], ["Croissant", "Danish"],
-      ["Lasagna", "Moussaka"], ["Espresso", "Energy drink"], ["Frozen pizza", "Microwave dinner"],
-      ["Pineapple pizza", "Chocolate fries"]
-    ] },
-    { id: "animals", name: "Animals", pairs: [
-      ["Alligator", "Crocodile"], ["Llama", "Alpaca"], ["Hedgehog", "Porcupine"],
-      ["Seal", "Walrus"], ["Raccoon", "Possum"], ["Pigeon", "Seagull"],
-      ["Goose", "Duck"], ["Sloth", "Koala"], ["Hamster", "Guinea pig"],
-      ["Chihuahua", "Pug"], ["Jellyfish", "Octopus"], ["Flamingo", "Ostrich"],
-      ["Platypus", "Beaver"], ["Cheetah", "Leopard"], ["Mosquito", "Bed bug"],
-      ["Squirrel", "Chipmunk"], ["Lobster", "Crab"], ["Camel", "Giraffe"],
-      ["Turkey", "Peacock"], ["Honey badger", "Wolverine"], ["Mole", "Groundhog"],
-      ["Gorilla", "Orangutan"], ["Skunk", "Stink bug"], ["Narwhal", "Swordfish"],
-      ["Hyena", "Jackal"]
-    ] },
-    { id: "house", name: "Around the House", pairs: [
-      ["Junk drawer", "Garage"], ["Toilet plunger", "Toilet brush"], ["Lint roller", "Vacuum cleaner"],
-      ["Duct tape", "Super glue"], ["TV remote", "Game controller"], ["Rubber duck", "Bath bomb"],
-      ["Slippers", "Crocs"], ["Air fryer", "Toaster oven"], ["Shower curtain", "Bath mat"],
-      ["Fridge magnet", "Sticky note"], ["Doorbell", "Smoke alarm"], ["Ironing board", "Drying rack"],
-      ["Bunk bed", "Air mattress"], ["Pillow fort", "Tree house"], ["Snooze button", "Alarm clock"],
-      ["Bean bag", "Hammock"], ["Night light", "Lava lamp"], ["Dishwasher", "Washing machine"],
-      ["Mousetrap", "Fly swatter"], ["Toilet paper", "Paper towel"], ["Laundry basket", "Clothes pile on a chair"],
-      ["Garden gnome", "Lawn flamingo"], ["Wi-Fi router", "Extension cord"], ["Spatula", "Ladle"],
-      ["Hair dryer", "Leaf blower"]
-    ] },
-    { id: "people", name: "Jobs & People", pairs: [
-      ["Dentist", "Orthodontist"], ["Magician", "Clown"], ["Lifeguard", "Coast guard"],
-      ["Mime", "Street performer"], ["Personal trainer", "Yoga instructor"], ["Wedding DJ", "Karaoke host"],
-      ["Mail carrier", "Delivery driver"], ["Influencer", "Reality TV star"], ["Sommelier", "Bartender"],
-      ["Tour guide", "Flight attendant"], ["Plumber", "Electrician"], ["Barista", "Ice cream vendor"],
-      ["Life coach", "Therapist"], ["Hairdresser", "Dog groomer"], ["Knight", "Gladiator"],
-      ["Ninja", "Spy"], ["Librarian", "Museum guard"], ["Babysitter", "Zookeeper"],
-      ["Mall Santa", "Theme park mascot"], ["Weather presenter", "News anchor"], ["Detective", "Conspiracy theorist"],
-      ["Lumberjack", "Hipster"], ["Backseat driver", "Driving instructor"], ["Monk", "Hermit"],
-      ["Tooth fairy", "Santa Claus"]
-    ] },
-    { id: "places", name: "Places", pairs: [
-      ["Furniture store", "Maze"], ["Spa", "Sauna"], ["Waiting room", "Elevator"],
-      ["Bowling alley", "Arcade"], ["Laundromat", "Car wash"], ["Escape room", "Haunted house"],
-      ["Water park", "Swimming pool"], ["Casino", "Bingo hall"], ["Nightclub", "School disco"],
-      ["Hospital", "Vet clinic"], ["Cruise ship", "Ferry"], ["Igloo", "Snow fort"],
-      ["Lighthouse", "Windmill"], ["Graveyard", "Wax museum"], ["Tax office", "Post office"],
-      ["Drive-thru", "Ice cream truck"], ["Hot tub", "Ball pit"], ["Space station", "Submarine"],
-      ["Desert island", "Life raft"], ["Prison", "Boarding school"], ["Movie theater", "Planetarium"],
-      ["Petting zoo", "Aquarium"], ["Rooftop bar", "Balcony"], ["Gas station", "Rest stop"],
-      ["Airport security", "Theme park queue"]
-    ] },
-    { id: "fantasy", name: "Movies & Fantasy", pairs: [
-      ["Zombie", "Mummy"], ["Wizard", "Fortune teller"], ["Mermaid", "Siren"],
-      ["Dragon", "Phoenix"], ["Fairy godmother", "Genie"], ["Troll", "Ogre"],
-      ["Superhero", "Bodyguard"], ["Time machine", "Teleporter"], ["Robot butler", "Smart speaker"],
-      ["Alien abduction", "Surprise party"], ["Haunted doll", "Ventriloquist dummy"], ["Treasure map", "Flat-pack instructions"],
-      ["Evil twin", "Clone"], ["Crystal ball", "Magic 8-ball"], ["Invisibility cloak", "Camouflage"],
-      ["Sword fight", "Pillow fight"], ["Love potion", "Energy drink"], ["Kraken", "Loch Ness monster"],
-      ["Yeti", "Bigfoot"], ["Leprechaun", "Garden gnome"], ["Cowboy", "Pirate"],
-      ["Samurai", "Knight in armor"], ["Spaceship", "Hot air balloon"], ["Werewolf", "Very hairy uncle"],
-      ["Villain monologue", "Group project presentation"]
-    ] },
-    { id: "awkward", name: "Awkward Moments", pairs: [
-      ["Wedgie", "Noogie"], ["Bad haircut", "Bad tattoo"], ["Awkward hug", "Failed high five"],
-      ["Walking into a glass door", "Tripping up the stairs"], ["Reply all", "Wrong group chat"], ["Forgetting someone's name", "Waving at a stranger"],
-      ["Food in your teeth", "Toilet paper on your shoe"], ["Singing in the shower", "Singing in the car"], ["Stomach growl", "Squeaky chair"],
-      ["Accidental selfie", "Butt dial"], ["Mullet", "Comb-over"], ["Dad jokes", "Puns"],
-      ["Socks with sandals", "Fanny pack"], ["Elbow bump", "Fist bump"], ["School photo", "Passport photo"],
-      ["Ex at a party", "Teacher at the supermarket"], ["Cringe dancing", "Air guitar"], ["Pocket lint", "Belly button fluff"],
-      ["Losing your phone", "Losing your keys"], ["Talking in your sleep", "Sleepwalking"], ["Spilling coffee", "Spilling red wine"],
-      ["Left on read", "Ghosted"], ["Saying \"you too\" to a waiter", "Laughing at your own joke"], ["Sneezing in silence", "Hiccups in a meeting"],
-      ["Fake laugh", "Polite nod"]
-    ] },
-    { id: "hobbies", name: "Sports & Hobbies", pairs: [
-      ["Curling", "Bowling"], ["Sumo wrestling", "Arm wrestling"], ["Synchronized swimming", "Water aerobics"],
-      ["Knitting", "Crochet"], ["Karaoke", "Lip sync battle"], ["Skateboarding", "Rollerblading"],
-      ["Fishing", "Bird watching"], ["Ping pong", "Air hockey"], ["Darts", "Archery"],
-      ["Paintball", "Laser tag"], ["Marathon", "Hot dog eating contest"], ["Trampoline", "Bouncy castle"],
-      ["Hula hoop", "Jump rope"], ["Tug of war", "Limbo"], ["Golf", "Mini golf"],
-      ["Chess", "Poker"], ["Sudoku", "Crossword"], ["Surfing", "Paddleboarding"],
-      ["Gardening", "Mowing the lawn"], ["Scrapbooking", "Collage"], ["Rock climbing", "Climbing a tree"],
-      ["Juggling", "Plate spinning"], ["Ballet", "Figure skating"], ["Video games", "Board games"],
-      ["Cheerleader", "Mascot"]
-    ] },
-    { id: "body", name: "Body & Health", pairs: [
-      ["Burp", "Hiccup"], ["Sneeze", "Cough"], ["Snoring", "Teeth grinding"],
-      ["Goosebumps", "Shivers"], ["Brain freeze", "Headache"], ["Belly button", "Earlobe"],
-      ["Pimple", "Mosquito bite"], ["Toenail", "Fingernail"], ["Unibrow", "Mustache"],
-      ["Sweaty palms", "Butterflies in your stomach"], ["Morning breath", "Garlic breath"], ["Six-pack", "Dad bod"],
-      ["Wisdom tooth", "Baby tooth"], ["Elbow", "Knee"], ["Dimples", "Freckles"],
-      ["Bad hair day", "Bed head"], ["Sunburn", "Fake tan"], ["Stubbed toe", "Paper cut"],
-      ["Cramp", "Pins and needles"], ["Yawn", "Stretch"], ["Eye roll", "Side-eye"],
-      ["Funny bone", "Tickle spot"], ["Hangover", "Food coma"], ["Back crack", "Knuckle crack"],
-      ["Nap", "Daydream"]
-    ] },
-    { id: "tech", name: "Internet & Tech", pairs: [
-      ["Selfie", "Group photo"], ["Meme", "GIF"], ["Emoji", "Sticker"],
-      ["Podcast", "Audiobook"], ["Unboxing video", "Tutorial video"], ["Password", "Security question"],
-      ["Software update", "Terms and conditions"], ["Autocorrect", "Spell check"], ["Low battery", "No Wi-Fi"],
-      ["Captcha", "Password reset"], ["Spam email", "Robocall"], ["Voice note", "Voicemail"],
-      ["Video call", "Phone call"], ["Livestream", "Webinar"], ["Dating app", "Job interview"],
-      ["Binge-watching", "Doomscrolling"], ["Profile picture", "Avatar"], ["Hashtag", "Caption"],
-      ["Viral dance", "Flash mob"], ["Smartwatch", "Fitness tracker"], ["Screenshot", "Screen recording"],
-      ["Loading screen", "Buffering"], ["Phone case", "Screen protector"], ["Group chat", "Family dinner"],
-      ["Cookie banner", "Pop-up ad"]
-    ] },
-    { id: "party", name: "Parties & Holidays", pairs: [
-      ["Baby shower", "Gender reveal"], ["Birthday cake", "Wedding cake"], ["New Year's resolution", "Diet plan"],
-      ["Secret Santa", "White elephant"], ["Halloween costume", "Pajamas"], ["Fireworks", "Sparklers"],
-      ["Piñata", "Punching bag"], ["Surprise party", "Intervention"], ["Party hat", "Crown"],
-      ["Confetti", "Glitter"], ["Karaoke night", "Open mic"], ["Wedding speech", "Office toast"],
-      ["Thanksgiving dinner", "Christmas dinner"], ["Valentine's Day", "Anniversary"], ["Easter egg hunt", "Treasure hunt"],
-      ["Prom", "Office party"], ["Road trip", "Family vacation"], ["Pool party", "Water balloon fight"],
-      ["Bonfire", "Barbecue"], ["Costume party", "Masquerade ball"], ["Limo", "Party bus"],
-      ["Last-minute gift", "Regift"], ["Slumber party", "Camping trip"], ["Ugly sweater", "Matching family pajamas"],
-      ["Birthday song", "Fire alarm"]
-    ] }
+    { id: "food", en: "Food & Drink", fa: "خوراکی و نوشیدنی", levels: {
+      easy: [
+        ["Pizza", "Salad", "پیتزا", "سالاد"], ["Ice cream", "Soup", "بستنی", "سوپ"],
+        ["Coffee", "Orange juice", "قهوه", "آب پرتقال"], ["Bread", "Chocolate", "نان", "شکلات"],
+        ["Watermelon", "Potato", "هندوانه", "سیب‌زمینی"], ["Popcorn", "Fried egg", "پاپ‌کورن", "نیمرو"],
+        ["Rice", "Birthday cake", "برنج", "کیک تولد"], ["Honey", "Pickles", "عسل", "ترشی"],
+        ["Milk", "Kebab", "شیر", "کباب"], ["Banana", "Fish", "موز", "ماهی"],
+        ["Tea", "Sandwich", "چای", "ساندویچ"], ["Cheese", "Lemonade", "پنیر", "لیموناد"]
+      ],
+      medium: [
+        ["Pizza", "Burger", "پیتزا", "همبرگر"], ["Coffee", "Tea", "قهوه", "چای"],
+        ["Apple", "Pear", "سیب", "گلابی"], ["Cake", "Cookie", "کیک", "کوکی"],
+        ["Ice cream", "Milkshake", "بستنی", "میلک‌شیک"], ["Kebab", "Fried chicken", "کباب", "مرغ سوخاری"],
+        ["Rice", "Pasta", "برنج", "ماکارونی"], ["Orange", "Pomegranate", "پرتقال", "انار"],
+        ["Soup", "Stew", "سوپ", "خورش"], ["Yogurt", "Cheese", "ماست", "پنیر"],
+        ["Chocolate", "Candy", "شکلات", "آبنبات"], ["Pancake", "Omelette", "پنکیک", "املت"]
+      ],
+      hard: [
+        ["Jam", "Honey", "مربا", "عسل"], ["Tangerine", "Orange", "نارنگی", "پرتقال"],
+        ["Cupcake", "Muffin", "کاپ‌کیک", "مافین"], ["Grape", "Raisin", "انگور", "کشمش"],
+        ["Smoothie", "Milkshake", "اسموتی", "میلک‌شیک"], ["Espresso", "Cappuccino", "اسپرسو", "کاپوچینو"],
+        ["Croissant", "Danish pastry", "کروسان", "شیرینی دانمارکی"], ["Pickle", "Olive", "خیارشور", "زیتون"],
+        ["Ketchup", "Tomato paste", "سس کچاپ", "رب گوجه"], ["Butter", "Cream", "کره", "خامه"],
+        ["Walnut", "Almond", "گردو", "بادام"], ["French fries", "Potato chips", "سیب‌زمینی سرخ‌کرده", "چیپس"]
+      ] } },
+    { id: "nature", en: "Animals & Nature", fa: "حیوانات و طبیعت", levels: {
+      easy: [
+        ["Cat", "Fish", "گربه", "ماهی"], ["Elephant", "Butterfly", "فیل", "پروانه"],
+        ["Lion", "Rabbit", "شیر", "خرگوش"], ["Snake", "Parrot", "مار", "طوطی"],
+        ["Sun", "Snow", "خورشید", "برف"], ["Tree", "Rock", "درخت", "سنگ"],
+        ["Horse", "Penguin", "اسب", "پنگوئن"], ["Shark", "Cow", "کوسه", "گاو"],
+        ["Flower", "Mountain", "گل", "کوه"], ["Rain", "Desert", "باران", "بیابان"],
+        ["Monkey", "Turtle", "میمون", "لاک‌پشت"], ["Bee", "Giraffe", "زنبور", "زرافه"]
+      ],
+      medium: [
+        ["Cat", "Dog", "گربه", "سگ"], ["Lion", "Tiger", "شیر", "ببر"],
+        ["Rain", "Snow", "باران", "برف"], ["Sea", "Lake", "دریا", "دریاچه"],
+        ["Eagle", "Owl", "عقاب", "جغد"], ["Rose", "Tulip", "گل رز", "لاله"],
+        ["Shark", "Dolphin", "کوسه", "دلفین"], ["Mountain", "Volcano", "کوه", "آتشفشان"],
+        ["Horse", "Donkey", "اسب", "الاغ"], ["Bee", "Ant", "زنبور", "مورچه"],
+        ["Sun", "Moon", "خورشید", "ماه"], ["River", "Waterfall", "رودخانه", "آبشار"]
+      ],
+      hard: [
+        ["Frog", "Toad", "قورباغه", "وزغ"], ["Hamster", "Mouse", "همستر", "موش"],
+        ["Cheetah", "Leopard", "یوزپلنگ", "پلنگ"], ["Wolf", "Fox", "گرگ", "روباه"],
+        ["Seal", "Sea lion", "فوک", "شیر دریایی"], ["Duck", "Goose", "اردک", "غاز"],
+        ["Fog", "Cloud", "مه", "ابر"], ["Hill", "Mountain", "تپه", "کوه"],
+        ["Camel", "Llama", "شتر", "لاما"], ["Pigeon", "Sparrow", "کبوتر", "گنجشک"],
+        ["Thunder", "Lightning", "رعد", "صاعقه"], ["Moth", "Butterfly", "شب‌پره", "پروانه"]
+      ] } },
+    { id: "objects", en: "Everyday Objects", fa: "وسایل روزمره", levels: {
+      easy: [
+        ["Phone", "Pillow", "گوشی", "بالش"], ["Umbrella", "Toothbrush", "چتر", "مسواک"],
+        ["Chair", "Scissors", "صندلی", "قیچی"], ["Car", "Spoon", "ماشین", "قاشق"],
+        ["Clock", "Shoe", "ساعت", "کفش"], ["Mirror", "Ball", "آینه", "توپ"],
+        ["Key", "Blanket", "کلید", "پتو"], ["Book", "Candle", "کتاب", "شمع"],
+        ["Glasses", "Bicycle", "عینک", "دوچرخه"], ["Toilet plunger", "Microphone", "پمپ توالت", "میکروفون"],
+        ["Bag", "Television", "کیف", "تلویزیون"], ["Pen", "Fridge", "خودکار", "یخچال"]
+      ],
+      medium: [
+        ["Fork", "Spoon", "چنگال", "قاشق"], ["Pen", "Pencil", "خودکار", "مداد"],
+        ["Car", "Motorcycle", "ماشین", "موتور"], ["Chair", "Sofa", "صندلی", "مبل"],
+        ["Shoes", "Slippers", "کفش", "دمپایی"], ["Laptop", "Tablet", "لپ‌تاپ", "تبلت"],
+        ["Pillow", "Blanket", "بالش", "پتو"], ["Window", "Door", "پنجره", "در"],
+        ["Hat", "Scarf", "کلاه", "شال‌گردن"], ["Candle", "Lamp", "شمع", "چراغ"],
+        ["Soap", "Shampoo", "صابون", "شامپو"], ["Train", "Bus", "قطار", "اتوبوس"]
+      ],
+      hard: [
+        ["Wristwatch", "Wall clock", "ساعت مچی", "ساعت دیواری"], ["Mug", "Teacup", "ماگ", "فنجان"],
+        ["Backpack", "Suitcase", "کوله‌پشتی", "چمدان"], ["Comb", "Hairbrush", "شانه", "برس مو"],
+        ["Couch", "Armchair", "کاناپه", "مبل راحتی"], ["Fridge", "Freezer", "یخچال", "فریزر"],
+        ["Oven", "Microwave", "فر", "مایکروویو"], ["Sandals", "Flip-flops", "صندل", "دمپایی لا انگشتی"],
+        ["Headphones", "Earbuds", "هدفون", "هندزفری"], ["Glue", "Tape", "چسب مایع", "چسب نواری"],
+        ["Broom", "Mop", "جارو", "تی"], ["Towel", "Bathrobe", "حوله", "حوله تن‌پوش"]
+      ] } },
+    { id: "people", en: "People & Places", fa: "آدم‌ها و مکان‌ها", levels: {
+      easy: [
+        ["Doctor", "Pilot", "دکتر", "خلبان"], ["Hospital", "Beach", "بیمارستان", "ساحل"],
+        ["Teacher", "Chef", "معلم", "آشپز"], ["School", "Airport", "مدرسه", "فرودگاه"],
+        ["Police officer", "Painter", "پلیس", "نقاش"], ["Library", "Gym", "کتابخانه", "باشگاه"],
+        ["Farmer", "Singer", "کشاورز", "خواننده"], ["Zoo", "Bank", "باغ‌وحش", "بانک"],
+        ["Firefighter", "Barber", "آتش‌نشان", "آرایشگر"], ["Museum", "Restaurant", "موزه", "رستوران"],
+        ["Astronaut", "Baker", "فضانورد", "نانوا"], ["Cinema", "Supermarket", "سینما", "سوپرمارکت"]
+      ],
+      medium: [
+        ["Doctor", "Nurse", "دکتر", "پرستار"], ["Teacher", "Student", "معلم", "دانش‌آموز"],
+        ["Police officer", "Soldier", "پلیس", "سرباز"], ["Hotel", "Apartment", "هتل", "آپارتمان"],
+        ["Beach", "Swimming pool", "ساحل", "استخر"], ["Cinema", "Theater", "سینما", "تئاتر"],
+        ["Pilot", "Bus driver", "خلبان", "راننده اتوبوس"], ["Airport", "Train station", "فرودگاه", "ایستگاه قطار"],
+        ["King", "President", "پادشاه", "رئیس‌جمهور"], ["Park", "Garden", "پارک", "باغ"],
+        ["Chef", "Waiter", "آشپز", "پیشخدمت"], ["Bakery", "Cafe", "نانوایی", "کافه"]
+      ],
+      hard: [
+        ["Dentist", "Orthodontist", "دندان‌پزشک", "ارتودنتیست"], ["Pharmacy", "Clinic", "داروخانه", "درمانگاه"],
+        ["Palace", "Castle", "کاخ", "قلعه"], ["Hair salon", "Barbershop", "آرایشگاه زنانه", "سلمانی"],
+        ["Lawyer", "Judge", "وکیل", "قاضی"], ["Supermarket", "Corner shop", "سوپرمارکت", "بقالی"],
+        ["Bazaar", "Shopping mall", "بازار", "پاساژ"], ["Plumber", "Electrician", "لوله‌کش", "برق‌کار"],
+        ["Grandpa", "Uncle", "پدربزرگ", "عمو"], ["Spy", "Detective", "جاسوس", "کارآگاه"],
+        ["Hotel", "Guesthouse", "هتل", "مسافرخانه"], ["Stadium", "Gym", "ورزشگاه", "باشگاه"]
+      ] } },
+    { id: "fun", en: "Fun & Free Time", fa: "سرگرمی و تفریح", levels: {
+      easy: [
+        ["Football", "Chess", "فوتبال", "شطرنج"], ["Swimming", "Video games", "شنا", "بازی کامپیوتری"],
+        ["Birthday party", "Exam", "جشن تولد", "امتحان"], ["Guitar", "Skateboard", "گیتار", "اسکیت‌برد"],
+        ["Cartoon", "The news", "کارتون", "اخبار"], ["Camping", "Shopping", "کمپینگ", "خرید"],
+        ["Dancing", "Sleeping", "رقصیدن", "خوابیدن"], ["Selfie", "Homework", "سلفی", "تکلیف مدرسه"],
+        ["Wedding", "Dentist appointment", "عروسی", "نوبت دندان‌پزشکی"], ["Magic trick", "Traffic jam", "شعبده‌بازی", "ترافیک"],
+        ["Karaoke", "Yoga", "کارائوکه", "یوگا"], ["Movie night", "Fishing", "شب فیلم", "ماهیگیری"]
+      ],
+      medium: [
+        ["Football", "Basketball", "فوتبال", "بسکتبال"], ["Piano", "Guitar", "پیانو", "گیتار"],
+        ["Chess", "Backgammon", "شطرنج", "تخته‌نرد"], ["Wedding", "Birthday party", "عروسی", "جشن تولد"],
+        ["Tennis", "Ping pong", "تنیس", "پینگ‌پنگ"], ["Movie", "TV series", "فیلم", "سریال"],
+        ["Skiing", "Ice skating", "اسکی", "اسکیت روی یخ"], ["Podcast", "Radio", "پادکست", "رادیو"],
+        ["Painting", "Photography", "نقاشی", "عکاسی"], ["Fireworks", "Bonfire", "آتش‌بازی", "آتش اردو"],
+        ["Karaoke", "Concert", "کارائوکه", "کنسرت"], ["Hiking", "Camping", "کوهنوردی", "کمپینگ"]
+      ],
+      hard: [
+        ["Badminton", "Tennis", "بدمینتون", "تنیس"], ["Sudoku", "Crossword", "سودوکو", "جدول کلمات متقاطع"],
+        ["Selfie", "Group photo", "سلفی", "عکس دسته‌جمعی"], ["Meme", "GIF", "میم", "گیف"],
+        ["Roller skates", "Skateboard", "اسکیت", "اسکیت‌برد"], ["Karate", "Taekwondo", "کاراته", "تکواندو"],
+        ["Volleyball", "Handball", "والیبال", "هندبال"], ["Violin", "Cello", "ویولن", "ویولنسل"],
+        ["Podcast", "Audiobook", "پادکست", "کتاب صوتی"], ["Clown", "Mime", "دلقک", "پانتومیم"],
+        ["Escape room", "Haunted house", "اتاق فرار", "خانه وحشت"], ["Wedding", "Engagement party", "عروسی", "جشن نامزدی"]
+      ] } }
   ];
-  var ALL_IDS = CATEGORIES.map(function (c) { return c.id; });
-  var PAIRS = [];  // flat list: { id: 'food:0', cat: 'food', words: [a, b] }
-  var CAT_NAME = {};
-  CATEGORIES.forEach(function (c) {
-    CAT_NAME[c.id] = c.name;
-    c.pairs.forEach(function (w, i) { PAIRS.push({ id: c.id + ':' + i, cat: c.id, words: w }); });
-  });
-  var PAIR_BY_ID = {};
-  PAIRS.forEach(function (p) { PAIR_BY_ID[p.id] = p; });
-  function poolFor(cats) { return PAIRS.filter(function (p) { return cats.indexOf(p.cat) >= 0; }); }
-  function isAll(cats) { return cats.length === ALL_IDS.length; }
-  // Keep only known ids, in the list's order; an empty choice means Everything.
-  function cleanCats(cats) {
-    var out = ALL_IDS.filter(function (id) { return Array.isArray(cats) && cats.indexOf(id) >= 0; });
-    return out.length ? out : ALL_IDS.slice();
-  }
-  function catNames(cats) { return cats.map(function (id) { return CAT_NAME[id]; }).join(', '); }
+  var LEVELS = ["easy", "medium", "hard"];
+  var LEVEL_CHOICES = ["easy", "medium", "hard", "mixed"];
+
+  // ---------------------------------------------------------------------------
+  // Interface text
+  // ---------------------------------------------------------------------------
+  var STR = {
+    en: {
+      title: "Imposter", tagline: "A pass-the-phone word game. Everyone gets the same secret word, except the imposter, who gets a similar one. Find them!",
+      language: "Language", players: "Players", imposters: "Imposters",
+      fewer: "Fewer", more: "More",
+      split: "{c} share a word · {k} with a different one", impLimit: "With 7 or more players you can have more imposters.",
+      level: "Level", easy: "Easy", medium: "Medium", hard: "Hard", mixed: "Mixed",
+      easyNote: "The two words are quite different. Great for kids and first games.",
+      mediumNote: "The two words are related. A good balance.",
+      hardNote: "The two words are very close. The imposter can hide easily.",
+      mixedNote: "Each round picks a random level: some easy, some hard.",
+      categories: "Categories", everything: "Everything", everythingSub: "Random mix of all {n} pairs",
+      pairsN: "{n} pairs", catAll: "Tap categories to play only those. Pick as many as you like.",
+      catSome: "{k} selected · {n} pairs at this level. Tap again to remove.",
+      start: "Start round", deckLeft: "{a} of {b} pairs left before any repeat",
+      howTo: "How to play",
+      rules: [
+        "Choose the players, imposters, level and categories.",
+        "Pass the phone around. Each player taps their card, memorises their word, then taps <b>Hide</b>.",
+        "Nobody is told who the imposter is. The imposter doesn't know it either!",
+        "Starting from the chosen player and going around in order, everyone says <b>one word</b> as a clue, for <b>2 rounds</b>.",
+        "Vote on who has the different word and select the player(s) with the most votes.",
+        "The group wins only if they catch <b>every</b> imposter."
+      ],
+      round: "Round {n}", endRound: "End round",
+      passTo: "Pass to Player {n}", noPeek: "Make sure nobody else can see the screen.",
+      tapNum: "Player {n}, tap your card to see your word.", cardAria: "Player {n}, show my word",
+      yourWord: "Player {n}, your word is", secret: "Secret word",
+      memorize: "Memorise it and keep it secret. Then tap Hide and pass to Player {m}.",
+      memorizeLast: "Memorise it and keep it secret. Then tap Hide.",
+      hide: "Hide", allSeen: "Everyone has seen their word.",
+      catOne: "Category", catMany: "Categories",
+      starts: "Player {n} starts", clueRound: "Clue round {r} of {t}",
+      clueHelp: "Go around in this order. Each player says <b>one word</b> as a clue about their word, but not the word itself. After {t} rounds, vote.",
+      nextRound: "Round {r} done: next round", toVote: "Round {r} done: vote",
+      voteTitle: "Time to vote",
+      voteOne: "Discuss, then everyone points at who they think the imposter is. Select the player with the <b>most votes</b>. If it's a tie, revote between the tied players.",
+      voteMany: "There are <b>{k} imposters</b>. Discuss and vote, then select the <b>{k} players</b> with the most votes. If it's a tie, revote between the tied players.",
+      selectMore: "Select {r} more", revealOne: "Reveal the imposter", revealMany: "Reveal the imposters",
+      votedOut: "VOTED OUT", playerShort: "Player",
+      groupWins: "Group wins!", impWins: "Imposter wins!", impsWin: "Imposters win!",
+      whyYes: "Player {v} was voted out and was the imposter.", whyNo: "Player {v} was voted out and was <b>not</b> the imposter.",
+      caught: "Caught {c} of {k} imposters.",
+      impWas: "The imposter was", impsWere: "The imposters were",
+      groupWord: "Group word", impWord: "Imposter word", from: "{cat} · {level}",
+      player: "Player {n}", players: "Players {list}", and: " & ", comma: ", ",
+      score: "Score · {n} rounds", score1: "Score · 1 round", groupCap: "Group wins", impCap: "Imposter wins",
+      scoreRule: "Group win: +1 to each non-imposter. Imposter win: +2 to each imposter not caught.",
+      impTag: "IMP", newRound: "New round", settings: "Change settings", resetScore: "Reset score",
+      confirmEnd: "End this round? It won't count toward the score.", confirmReset: "Reset the score to zero?",
+      cancel: "Cancel", reset: "Reset"
+    },
+    fa: {
+      title: "نفوذی", tagline: "یک بازی کلمه‌ای با یک گوشی. همه یک کلمه‌ی مخفی می‌گیرند، به جز نفوذی که کلمه‌ای شبیه به آن می‌گیرد. نفوذی را پیدا کنید!",
+      language: "زبان", players: "بازیکن‌ها", imposters: "نفوذی‌ها",
+      fewer: "کمتر", more: "بیشتر",
+      split: "{c} نفر کلمه‌ی مشترک · {k} نفر کلمه‌ی متفاوت", impLimit: "با ۷ بازیکن یا بیشتر می‌توانید نفوذی بیشتری داشته باشید.",
+      level: "سطح", easy: "آسان", medium: "متوسط", hard: "سخت", mixed: "ترکیبی",
+      easyNote: "دو کلمه کاملاً متفاوت‌اند. مناسب بچه‌ها و بازی‌های اول.",
+      mediumNote: "دو کلمه به هم مربوط‌اند. یک تعادل خوب.",
+      hardNote: "دو کلمه خیلی شبیه‌اند. نفوذی راحت پنهان می‌شود.",
+      mixedNote: "هر دور یک سطح تصادفی: بعضی آسان، بعضی سخت.",
+      categories: "دسته‌ها", everything: "همه چیز", everythingSub: "ترکیب تصادفی همه‌ی {n} جفت کلمه",
+      pairsN: "{n} جفت", catAll: "روی دسته‌ها بزنید تا فقط از همان‌ها بازی کنید. هر چند تا که بخواهید.",
+      catSome: "{k} دسته انتخاب شده · {n} جفت در این سطح. برای حذف دوباره بزنید.",
+      start: "شروع دور", deckLeft: "{a} از {b} جفت کلمه تا تکرار باقی مانده",
+      howTo: "طرز بازی",
+      rules: [
+        "تعداد بازیکن‌ها، نفوذی‌ها، سطح و دسته‌ها را انتخاب کنید.",
+        "گوشی را دست‌به‌دست کنید. هر بازیکن روی کارتش می‌زند، کلمه را به خاطر می‌سپارد و <b>پنهان کن</b> را می‌زند.",
+        "به هیچ‌کس گفته نمی‌شود نفوذی کیست. حتی خود نفوذی هم نمی‌داند!",
+        "از بازیکن انتخاب‌شده شروع کنید و به ترتیب بچرخید؛ هر کس <b>یک کلمه</b> به عنوان سرنخ می‌گوید، در <b>۲ دور</b>.",
+        "رأی بدهید چه کسی کلمه‌ی متفاوت دارد و بازیکن(هایی) را که بیشترین رأی را دارند انتخاب کنید.",
+        "گروه فقط وقتی می‌برد که <b>همه‌ی</b> نفوذی‌ها را پیدا کند."
+      ],
+      round: "دور {n}", endRound: "پایان دور",
+      passTo: "گوشی را به بازیکن {n} بدهید", noPeek: "مطمئن شوید کس دیگری صفحه را نمی‌بیند.",
+      tapNum: "بازیکن {n}، روی کارتت بزن تا کلمه‌ات را ببینی.", cardAria: "بازیکن {n}، کلمه‌ام را نشان بده",
+      yourWord: "بازیکن {n}، کلمه‌ی تو:", secret: "کلمه‌ی مخفی",
+      memorize: "آن را به خاطر بسپار و به کسی نگو. بعد «پنهان کن» را بزن و گوشی را به بازیکن {m} بده.",
+      memorizeLast: "آن را به خاطر بسپار و به کسی نگو. بعد «پنهان کن» را بزن.",
+      hide: "پنهان کن", allSeen: "همه کلمه‌شان را دیده‌اند.",
+      catOne: "دسته", catMany: "دسته‌ها",
+      starts: "بازیکن {n} شروع می‌کند", clueRound: "دور سرنخ {r} از {t}",
+      clueHelp: "به همین ترتیب بچرخید. هر بازیکن <b>یک کلمه</b> به عنوان سرنخ درباره‌ی کلمه‌اش می‌گوید، اما خود کلمه را نه. بعد از {t} دور، رأی بدهید.",
+      nextRound: "دور {r} تمام شد: دور بعد", toVote: "دور {r} تمام شد: رأی‌گیری",
+      voteTitle: "وقت رأی‌گیری",
+      voteOne: "گفتگو کنید، بعد هر کس به کسی که فکر می‌کند نفوذی است اشاره کند. بازیکنی را که <b>بیشترین رأی</b> را دارد انتخاب کنید. اگر مساوی شد، بین همان‌ها دوباره رأی بگیرید.",
+      voteMany: "<b>{k} نفوذی</b> در بازی هست. گفتگو و رأی‌گیری کنید، بعد <b>{k} بازیکنی</b> را که بیشترین رأی را دارند انتخاب کنید. اگر مساوی شد، بین همان‌ها دوباره رأی بگیرید.",
+      selectMore: "{r} بازیکن دیگر انتخاب کنید", revealOne: "نفوذی را نشان بده", revealMany: "نفوذی‌ها را نشان بده",
+      votedOut: "انتخاب شد", playerShort: "بازیکن",
+      groupWins: "گروه برد!", impWins: "نفوذی برد!", impsWin: "نفوذی‌ها بردند!",
+      whyYes: "بازیکن {v} انتخاب شد و نفوذی بود.", whyNo: "بازیکن {v} انتخاب شد ولی نفوذی <b>نبود</b>.",
+      caught: "{c} از {k} نفوذی پیدا شد.",
+      impWas: "نفوذی این بود", impsWere: "نفوذی‌ها این‌ها بودند",
+      groupWord: "کلمه‌ی گروه", impWord: "کلمه‌ی نفوذی", from: "{cat} · {level}",
+      player: "بازیکن {n}", players: "بازیکن {list}", and: " و ", comma: "، ",
+      score: "امتیاز · {n} دور", score1: "امتیاز · ۱ دور", groupCap: "برد گروه", impCap: "برد نفوذی",
+      scoreRule: "برد گروه: ۱+ برای هر بازیکن غیرنفوذی. برد نفوذی: ۲+ برای هر نفوذی که پیدا نشد.",
+      impTag: "نفوذی", newRound: "دور جدید", settings: "تغییر تنظیمات", resetScore: "صفر کردن امتیاز",
+      confirmEnd: "این دور تمام شود؟ در امتیاز حساب نمی‌شود.", confirmReset: "امتیازها صفر شوند؟",
+      cancel: "انصراف", reset: "صفر کن"
+    }
+  };
 
   var MIN_PLAYERS = 3, MAX_PLAYERS = 10, DEFAULT_PLAYERS = 6, CLUE_ROUNDS = 2;
-  var STORE_KEY = 'imposterWordGame.v1';
+  var STORE_KEY = 'imposterVb2.v1';
 
   // ---------------------------------------------------------------------------
   // Helpers
@@ -356,15 +477,60 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function now() { return Date.now(); }
   function clampPlayers(v) {
     v = parseInt(v, 10);
     return isNaN(v) ? DEFAULT_PLAYERS : Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, v));
   }
-  function now() { return Date.now(); }
+  // 1 imposter up to 6 players, up to 2 with 7-8 players, up to 3 with 9-10.
+  function maxImposters(n) { return n <= 6 ? 1 : n <= 8 ? 2 : 3; }
+
+  var lang = 'en';
+  function num(n) { // Persian digits in Farsi
+    var s = String(n);
+    return lang === 'fa' ? s.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : s;
+  }
+  function t(key, vars) { // text in the current language; {name} placeholders are filled and escaped
+    var s = STR[lang][key] !== undefined ? STR[lang][key] : STR.en[key];
+    if (!vars) return s;
+    return s.replace(/\{(\w+)\}/g, function (_, k) {
+      var v = vars[k];
+      return typeof v === 'number' ? num(v) : esc(v);
+    });
+  }
+  function playerName(n) { return t('player', { n: n }); }
+  function playerList(arr) { // "Player 4" or "Players 4, 7 & 8"
+    if (arr.length === 1) return playerName(arr[0]);
+    var nums = arr.map(num);
+    return t('players', { list: '' }) + nums.slice(0, -1).join(t('comma')) + t('and') + nums[nums.length - 1];
+  }
+
+  // Flatten the word list: { id, cat, level, en: [a, b], fa: [a, b] }
+  var PAIRS = [], CAT = {};
+  var ALL_IDS = CATEGORIES.map(function (c) { return c.id; });
+  CATEGORIES.forEach(function (c) {
+    CAT[c.id] = c;
+    LEVELS.forEach(function (lv) {
+      c.levels[lv].forEach(function (w, i) {
+        PAIRS.push({ id: c.id + ':' + lv + ':' + i, cat: c.id, level: lv, en: [w[0], w[1]], fa: [w[2], w[3]] });
+      });
+    });
+  });
+  var PAIR_BY_ID = {};
+  PAIRS.forEach(function (p) { PAIR_BY_ID[p.id] = p; });
+  function catName(id) { return CAT[id][lang]; }
+  function poolFor(cats, lv) {
+    return PAIRS.filter(function (p) { return cats.indexOf(p.cat) >= 0 && (lv === 'mixed' || p.level === lv); });
+  }
+  function isAll(cats) { return cats.length === ALL_IDS.length; }
+  function cleanCats(cats) { // known ids in list order; empty = Everything
+    var out = ALL_IDS.filter(function (id) { return Array.isArray(cats) && cats.indexOf(id) >= 0; });
+    return out.length ? out : ALL_IDS.slice();
+  }
 
   // ---------------------------------------------------------------------------
-  // Persistent state (player count, score, and the no-repeat deck).
-  // The current round's words are never stored, so a reload can't reveal them.
+  // Saved settings: language, players, imposters, level, categories, score and
+  // which pairs were played. The current round's words are never saved.
   // ---------------------------------------------------------------------------
   function blankScore() {
     var p = []; for (var i = 0; i < MAX_PLAYERS; i++) p.push(0);
@@ -374,7 +540,11 @@
     try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
   }
   var saved = load();
+  lang = saved.lang === 'fa' ? 'fa' : 'en';
   var players = clampPlayers(saved.players);
+  var imposters = Math.max(1, Math.min(maxImposters(players), parseInt(saved.imposters, 10) || 1));
+  var level = LEVEL_CHOICES.indexOf(saved.level) >= 0 ? saved.level : 'medium';
+  var selected = cleanCats(saved.categories);
   var score = blankScore();
   if (saved.score && Array.isArray(saved.score.players)) {
     score.group = saved.score.group | 0;
@@ -382,30 +552,27 @@
     score.rounds = saved.score.rounds | 0;
     for (var si = 0; si < MAX_PLAYERS; si++) score.players[si] = saved.score.players[si] | 0;
   }
-  // Selected categories. All of them selected = "Everything".
-  var selected = cleanCats(Array.isArray(saved.categories) ? saved.categories :
-    (CAT_NAME[saved.category] ? [saved.category] : null));
-  var used = {};            // ids of pairs already played (since their pool last reset)
+  var used = {};
   if (Array.isArray(saved.used)) saved.used.forEach(function (id) { if (PAIR_BY_ID[id]) used[id] = true; });
   var lastPair = PAIR_BY_ID[saved.lastPair] ? saved.lastPair : null;
 
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        players: players, score: score, categories: selected, used: Object.keys(used), lastPair: lastPair
+        lang: lang, players: players, imposters: imposters, level: level, categories: selected,
+        score: score, used: Object.keys(used), lastPair: lastPair
       }));
-    } catch (e) { /* storage unavailable (e.g. private mode): game still works */ }
+    } catch (e) { /* storage unavailable: the game still works */ }
   }
 
-  function unusedIn(cats) { return poolFor(cats).filter(function (p) { return !used[p.id]; }); }
+  function unused(cats, lv) { return poolFor(cats, lv).filter(function (p) { return !used[p.id]; }); }
 
-  // Draw a random pair from the selected categories that hasn't been played yet.
-  // Once every pair in the selection has been played, it starts over, and the
-  // pair just played is never drawn twice in a row.
+  // Random pair from the chosen categories and level that hasn't been played.
+  // When the selection runs out it starts over, never repeating the last pair.
   function drawPair() {
-    var fresh = unusedIn(selected);
+    var fresh = unused(selected, level);
     if (!fresh.length) {
-      var pool = poolFor(selected);
+      var pool = poolFor(selected, level);
       pool.forEach(function (p) { delete used[p.id]; });
       fresh = pool.length > 1 ? pool.filter(function (p) { return p.id !== lastPair; }) : pool;
     }
@@ -417,12 +584,12 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Round state (in memory only)
+  // Round state (memory only)
   // ---------------------------------------------------------------------------
   var screen = 'setup';     // setup | pass | reveal | clues | vote | result
   var round = null;
-  var lockUntil = 0;        // guards against accidental double taps between screens
-  var confirmBox = null;    // in-page confirmation {text, yes, onYes}; native confirm() is often blocked
+  var lockUntil = 0;        // ignores accidental double taps right after a screen change
+  var confirmBox = null;    // in-page confirmation (native confirm() is often blocked)
 
   function askConfirm(text, yesLabel, onYes) {
     confirmBox = { text: text, yes: yesLabel, onYes: onYes };
@@ -432,42 +599,43 @@
 
   function startRound() {
     var pair = drawPair();
-    var flip = randInt(2) === 1;
+    var pool = [];
+    for (var i = 1; i <= players; i++) pool.push(i);
+    var imps = [];
+    for (var k = 0; k < imposters; k++) imps.push(pool.splice(randInt(pool.length), 1)[0]);
+    imps.sort(function (a, b) { return a - b; });
     round = {
-      n: players,
-      cats: selected.slice(),
-      pairCat: pair.cat,
-      groupWord: flip ? pair.words[1] : pair.words[0],
-      imposterWord: flip ? pair.words[0] : pair.words[1],
-      imposter: randInt(players) + 1,
-      starter: randInt(players) + 1,
-      current: 1,
-      clueRound: 1,
-      voted: null,
-      scored: false
+      n: players, k: imposters, cats: selected.slice(), pair: pair, flip: randInt(2) === 1,
+      imposters: imps, starter: randInt(players) + 1,
+      current: 1, clueRound: 1, votes: [], scored: false
     };
     go('pass', 400);
   }
 
-  function wordFor(p) { return p === round.imposter ? round.imposterWord : round.groupWord; }
+  function words() { // [group word, imposter word] in the current language
+    var w = round.pair[lang];
+    return round.flip ? [w[1], w[0]] : [w[0], w[1]];
+  }
+  function isImp(p) { return round.imposters.indexOf(p) >= 0; }
+  function wordFor(p) { return words()[isImp(p) ? 1 : 0]; }
+  function caughtCount() { return round.votes.filter(isImp).length; }
 
   function hideWord() {
     if (screen !== 'reveal' || !round) return;
     round.current += 1;
-    // Long lock here: the next player's number button sits where "Hide" was.
+    // Long lock: the next player's card sits where "Hide" was.
     go(round.current > round.n ? 'clues' : 'pass', 900);
   }
 
   function finishRound() {
-    if (!round || round.voted == null) return;
+    if (!round || round.votes.length !== round.k) return;
     if (!round.scored) {
-      var groupWins = round.voted === round.imposter;
-      if (groupWins) {
+      if (caughtCount() === round.k) {
         score.group += 1;
-        for (var i = 1; i <= round.n; i++) if (i !== round.imposter) score.players[i - 1] += 1;
+        for (var i = 1; i <= round.n; i++) if (!isImp(i)) score.players[i - 1] += 1;
       } else {
         score.imposter += 1;
-        score.players[round.imposter - 1] += 2;
+        round.imposters.forEach(function (p) { if (round.votes.indexOf(p) < 0) score.players[p - 1] += 2; });
       }
       score.rounds += 1;
       round.scored = true;
@@ -488,179 +656,177 @@
   // Rendering
   // ---------------------------------------------------------------------------
   var app = document.getElementById('app');
+  var MASK = '<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M3 6c10-7 21-5 29 3 8-8 19-10 29-3 2 16-6 30-18 30-6 0-9-5-11-8-2 3-5 8-11 8C9 36 1 22 3 6z" fill="#ff5a5f" stroke="#ffc93c" stroke-width="2.5"/><ellipse cx="19" cy="17" rx="7" ry="5" fill="#1c1030"/><ellipse cx="45" cy="17" rx="7" ry="5" fill="#1c1030"/></svg>';
 
   function topBar() {
     if (screen === 'setup') return '';
-    var left = 'Round ' + (screen === 'result' ? score.rounds : score.rounds + 1);
-    var right = screen === 'result' ? '' :
-      '<button class="link" data-action="quit">End round</button>';
-    return '<div class="top"><span>' + left + '</span>' + right + '</div>';
+    var n = screen === 'result' ? score.rounds : score.rounds + 1;
+    return '<div class="top"><span>' + t('round', { n: n }) + '</span>' +
+      (screen === 'result' ? '' : '<button class="link" data-action="quit">' + t('endRound') + '</button>') + '</div>';
   }
 
-  function scoreboard(highlightImposter) {
+  function scoreboard(highlight) {
     var n = round && screen !== 'setup' ? round.n : players;
-    var best = 0, i;
+    var best = 0, i, rows = '';
     for (i = 0; i < n; i++) best = Math.max(best, score.players[i]);
-    var rows = '';
     for (i = 1; i <= n; i++) {
       var pts = score.players[i - 1];
       rows += '<div class="prow' + (best > 0 && pts === best ? ' lead' : '') + '">' +
-        '<span>Player ' + i + (highlightImposter === i ? '<span class="tag" title="Imposter this round">IMP</span>' : '') + '</span>' +
-        '<span>' + pts + '</span></div>';
+        '<span>' + playerName(i) + (highlight && highlight.indexOf(i) >= 0 ? '<span class="tag">' + t('impTag') + '</span>' : '') + '</span>' +
+        '<span>' + num(pts) + '</span></div>';
     }
     return '<div class="card" id="scoreboard">' +
-      '<div class="label">Score · ' + score.rounds + ' round' + (score.rounds === 1 ? '' : 's') + '</div>' +
+      '<div class="label">' + (score.rounds === 1 ? t('score1') : t('score', { n: score.rounds })) + '</div>' +
       '<div class="tally">' +
-        '<div><span class="num" id="score-group">' + score.group + '</span><span class="cap">Group wins</span></div>' +
-        '<div><span class="num" id="score-imposter">' + score.imposter + '</span><span class="cap">Imposter wins</span></div>' +
-      '</div>' +
-      '<div class="plist">' + rows + '</div>' +
-      '<p class="sub small" style="margin-top:12px">Group win: +1 to each non-imposter. Imposter win: +2 to the imposter.</p>' +
-    '</div>';
+        '<div><span class="num" id="score-group">' + num(score.group) + '</span><span class="cap">' + t('groupCap') + '</span></div>' +
+        '<div><span class="num" id="score-imposter">' + num(score.imposter) + '</span><span class="cap">' + t('impCap') + '</span></div>' +
+      '</div><div class="plist">' + rows + '</div>' +
+      '<p class="sub small" style="margin-top:12px">' + t('scoreRule') + '</p></div>';
   }
 
-  function dots(total, done, current) {
+  function dots(total, current) {
     var h = '';
-    for (var i = 1; i <= total; i++) {
-      h += '<span class="dot' + (i < done ? ' done' : '') + (i === current ? ' now' : '') + '"></span>';
-    }
+    for (var i = 1; i <= total; i++) h += '<span class="dot' + (i < current ? ' done' : '') + (i === current ? ' now' : '') + '"></span>';
     return '<div class="dots" aria-hidden="true">' + h + '</div>';
+  }
+
+  function stepper(id, value, decAction, incAction, decOff, incOff) {
+    return '<div class="stepper">' +
+      '<button data-action="' + decAction + '" aria-label="' + t('fewer') + '"' + (decOff ? ' disabled' : '') + '>&minus;</button>' +
+      '<span class="val" id="' + id + '">' + num(value) + '</span>' +
+      '<button data-action="' + incAction + '" aria-label="' + t('more') + '"' + (incOff ? ' disabled' : '') + '>+</button></div>';
   }
 
   var views = {
     setup: function () {
-      var all = isAll(selected), total = poolFor(selected).length;
-      var left = unusedIn(selected).length || total;
+      var all = isAll(selected), total = poolFor(selected, level).length;
+      var left = unused(selected, level).length || total;
+      var maxK = maxImposters(players);
+
+      var langSeg = '<div class="seg" id="lang">' +
+        '<button data-action="lang" data-lang="en" lang="en" class="' + (lang === 'en' ? 'sel' : '') + '" aria-pressed="' + (lang === 'en') + '">English</button>' +
+        '<button data-action="lang" data-lang="fa" lang="fa" class="' + (lang === 'fa' ? 'sel' : '') + '" aria-pressed="' + (lang === 'fa') + '">فارسی</button></div>';
+
+      var lvSeg = '<div class="seg" id="level">' + LEVEL_CHOICES.map(function (lv) {
+        return '<button data-action="level" data-level="' + lv + '" class="' + (level === lv ? 'sel' : '') + '" aria-pressed="' + (level === lv) + '">' + t(lv) + '</button>';
+      }).join('') + '</div><p class="levelnote" id="level-note">' + t(level + 'Note') + '</p>';
+
       var cats = '<button class="cat all' + (all ? ' sel' : '') + '" data-action="cat" data-cat="all" aria-pressed="' + all + '">' +
-        '<span class="cn">Everything</span><span class="cc">Random mix of all ' + PAIRS.length + ' pairs</span></button>';
-      CATEGORIES.forEach(function (c) {
-        var sel = !all && selected.indexOf(c.id) >= 0;
-        cats += '<button class="cat' + (sel ? ' sel' : '') + '" data-action="cat" data-cat="' + c.id + '" aria-pressed="' + sel + '">' +
-          '<span class="cn">' + esc(c.name) + '</span><span class="cc">' + c.pairs.length + ' pairs</span></button>';
-      });
+        '<span class="cn">' + t('everything') + '</span><span class="cc">' + t('everythingSub', { n: poolFor(ALL_IDS, level).length }) + '</span></button>' +
+        CATEGORIES.map(function (c) {
+          var sel = !all && selected.indexOf(c.id) >= 0;
+          return '<button class="cat' + (sel ? ' sel' : '') + '" data-action="cat" data-cat="' + c.id + '" aria-pressed="' + sel + '">' +
+            '<span class="cn">' + esc(c[lang]) + '</span><span class="cc">' + t('pairsN', { n: poolFor([c.id], level).length }) + '</span></button>';
+        }).join('');
+
       return '<div class="screen">' +
-        '<div><h1>Imposter</h1>' +
-        '<p class="sub">A pass-the-phone word game. Everyone gets the same secret word, except one player, who gets a similar one. Find the imposter!</p></div>' +
-        '<div class="card">' +
-          '<div class="label">Players</div>' +
-          '<div class="stepper">' +
-            '<button data-action="dec" aria-label="Fewer players"' + (players <= MIN_PLAYERS ? ' disabled' : '') + '>&minus;</button>' +
-            '<span class="val" id="player-count">' + players + '</span>' +
-            '<button data-action="inc" aria-label="More players"' + (players >= MAX_PLAYERS ? ' disabled' : '') + '>+</button>' +
-          '</div>' +
-          '<p class="sub small center" style="margin-top:8px">' + (players - 1) + ' share a word · 1 imposter has a different one</p>' +
+        '<div class="brand">' + MASK + '<h1>' + t('title') + '<span class="badge">Vb2</span></h1></div>' +
+        '<p class="sub">' + t('tagline') + '</p>' +
+        '<div class="card"><div class="label">' + t('language') + '</div>' + langSeg + '</div>' +
+        '<div class="split">' +
+          '<div class="card"><div class="label">' + t('players') + '</div>' +
+            stepper('player-count', players, 'dec', 'inc', players <= MIN_PLAYERS, players >= MAX_PLAYERS) + '</div>' +
+          '<div class="card"><div class="label">' + t('imposters') + '</div>' +
+            stepper('imp-count', imposters, 'impDec', 'impInc', imposters <= 1, imposters >= maxK) + '</div>' +
         '</div>' +
-        '<div class="card"><div class="label">Categories</div><div class="cats" id="cats">' + cats + '</div>' +
-          '<p class="sub small" id="cat-summary" style="margin-top:12px">' + (all ?
-            'Tap categories to play only those. Pick as many as you like.' :
-            selected.length + ' categor' + (selected.length === 1 ? 'y' : 'ies') + ' selected · ' + total + ' pairs. Tap again to remove.') +
-          '</p></div>' +
-        '<button class="btn" data-action="start">Start round</button>' +
-        (score.rounds > 0 ? scoreboard() +
-          '<button class="link" data-action="reset" style="align-self:center">Reset score</button>' : '') +
-        '<details class="card"><summary>How to play</summary><ol>' +
-          '<li>Pick one or more categories, or <b>Everything</b> for a random mix.</li>' +
-          '<li>Pass the phone around. Each player taps their number, memorises their word, then taps <b>Hide</b>.</li>' +
-          '<li>Nobody is told who the imposter is. The imposter doesn\'t know it either!</li>' +
-          '<li>Starting from the chosen player and going around in order, everyone says <b>one word</b> as a clue, for <b>2 rounds</b>.</li>' +
-          '<li>Vote on who has the different word. Select the player with the most votes.</li>' +
-          '<li>The group wins only if they voted out the imposter.</li>' +
-        '</ol></details>' +
-        '<p class="sub small center" id="deck-left">' + left + ' of ' + total + ' pairs left in ' + (all ? 'Everything' : selected.length === 1 ? esc(CAT_NAME[selected[0]]) : 'your mix') + ' before any repeat</p>' +
+        '<p class="sub small center" id="split-note">' + t('split', { c: players - imposters, k: imposters }) +
+          (maxK === 1 ? '<br>' + t('impLimit') : '') + '</p>' +
+        '<div class="card"><div class="label">' + t('level') + '</div>' + lvSeg + '</div>' +
+        '<div class="card"><div class="label">' + t('categories') + '</div><div class="cats" id="cats">' + cats + '</div>' +
+          '<p class="sub small" id="cat-summary" style="margin-top:12px">' +
+            (all ? t('catAll') : t('catSome', { k: selected.length, n: total })) + '</p></div>' +
+        '<button class="btn" data-action="start">' + t('start') + '</button>' +
+        (score.rounds > 0 ? scoreboard() + '<button class="link" data-action="reset" style="align-self:center">' + t('resetScore') + '</button>' : '') +
+        '<details class="card"><summary>' + t('howTo') + '</summary><ol>' +
+          STR[lang].rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol></details>' +
+        '<p class="sub small center" id="deck-left">' + t('deckLeft', { a: left, b: total }) + '</p>' +
       '</div>';
     },
 
     pass: function () {
       var c = round.current;
       return '<div class="screen center">' +
-        dots(round.n, c, c) +
-        '<h2 id="pass-title">Pass to Player ' + c + '</h2>' +
-        '<p class="sub">Make sure nobody else can see the screen.</p>' +
-        '<button class="bignum" data-action="reveal" aria-label="Player ' + c + ', show my word">' + c + '</button>' +
-        '<p class="sub">Player ' + c + ', tap your number to see your word.</p>' +
-      '</div>';
+        dots(round.n, c) +
+        '<h2 id="pass-title">' + t('passTo', { n: c }) + '</h2>' +
+        '<p class="sub">' + t('noPeek') + '</p>' +
+        '<button class="cardback" data-action="reveal" aria-label="' + t('cardAria', { n: c }) + '"><span class="num" id="card-num">' + num(c) + '</span></button>' +
+        '<p class="sub">' + t('tapNum', { n: c }) + '</p></div>';
     },
 
     reveal: function () {
       var c = round.current, last = c === round.n;
       return '<div class="screen center">' +
-        '<p class="sub">Player ' + c + ', your word is</p>' +
-        '<div class="card word" id="secret-word">' + esc(wordFor(c)) + '</div>' +
-        '<p class="sub">Memorise it and keep it secret. Then tap Hide' +
-          (last ? '.' : ' and pass to Player ' + (c + 1) + '.') + '</p>' +
-        '<button class="btn" data-action="hide">Hide</button>' +
-      '</div>';
+        '<p class="sub">' + t('yourWord', { n: c }) + '</p>' +
+        '<div class="cardface"><div class="tag2">' + t('secret') + '</div>' +
+          '<div class="word" id="secret-word">' + esc(wordFor(c)) + '</div></div>' +
+        '<p class="sub">' + (last ? t('memorizeLast') : t('memorize', { m: c + 1 })) + '</p>' +
+        '<button class="btn" data-action="hide">' + t('hide') + '</button></div>';
     },
 
     clues: function () {
-      var order = '', s = round.starter;
+      var order = '', s = round.starter, arrow = lang === 'fa' ? '&lsaquo;' : '&rsaquo;';
       for (var k = 0; k < round.n; k++) {
         var p = ((s - 1 + k) % round.n) + 1;
-        if (k) order += '<span class="arrow">&rsaquo;</span>';
-        order += '<span class="chip' + (k === 0 ? ' first' : '') + '">' + p + '</span>';
+        if (k) order += '<span class="arrow">' + arrow + '</span>';
+        order += '<span class="chip' + (k === 0 ? ' first' : '') + '">' + num(p) + '</span>';
       }
       var r = round.clueRound, final = r >= CLUE_ROUNDS;
+      var hint = isAll(round.cats) ? '' : ' <span id="cat-hint">' + (round.cats.length === 1 ? t('catOne') : t('catMany')) + ': <b>' +
+        round.cats.map(function (id) { return esc(catName(id)); }).join(lang === 'fa' ? '، ' : ', ') + '</b></span>';
       return '<div class="screen center">' +
-        '<p class="sub">Everyone has seen their word.' +
-          (isAll(round.cats) ? '' : ' <span id="cat-hint">' + (round.cats.length === 1 ? 'Category' : 'Categories') +
-            ': <b>' + esc(catNames(round.cats)) + '</b></span>') + '</p>' +
-        '<h2 id="starter">Player ' + s + ' starts</h2>' +
-        '<div class="card stack">' +
-          '<div class="label" id="clue-round" style="margin:0">Clue round ' + r + ' of ' + CLUE_ROUNDS + '</div>' +
-          dots(CLUE_ROUNDS, r, r) +
-          '<div class="chips">' + order + '</div>' +
-        '</div>' +
-        '<p class="sub">Go around in this order. Each player says <b>one word</b> as a clue about their word, but not the word itself. After ' + CLUE_ROUNDS + ' rounds, vote.</p>' +
-        '<button class="btn" data-action="nextClue">' +
-          (final ? 'Round ' + r + ' done: vote' : 'Round ' + r + ' done: next round') + '</button>' +
-      '</div>';
+        '<p class="sub" id="clue-intro">' + t('allSeen') + hint + '</p>' +
+        '<h2 id="starter">' + t('starts', { n: s }) + '</h2>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="label" id="clue-round" style="margin:0">' + t('clueRound', { r: r, t: CLUE_ROUNDS }) + '</div>' +
+          dots(CLUE_ROUNDS, r) + '<div class="chips">' + order + '</div></div>' +
+        '<p class="sub">' + t('clueHelp', { t: CLUE_ROUNDS }) + '</p>' +
+        '<button class="btn" data-action="nextClue">' + (final ? t('toVote', { r: r }) : t('nextRound', { r: r })) + '</button></div>';
     },
 
     vote: function () {
       var g = '';
       for (var i = 1; i <= round.n; i++) {
-        var sel = round.voted === i;
+        var sel = round.votes.indexOf(i) >= 0;
         g += '<button class="pick' + (sel ? ' sel' : '') + '" data-action="pick" data-p="' + i + '" aria-pressed="' + sel + '">' +
-          '<span class="n">' + i + '</span><span class="t">' + (sel ? 'VOTED OUT' : 'Player') + '</span></button>';
+          '<span class="n">' + num(i) + '</span><span class="t">' + (sel ? t('votedOut') : t('playerShort')) + '</span></button>';
       }
+      var need = round.k - round.votes.length;
       return '<div class="screen">' +
-        '<div class="center"><h2>Time to vote</h2>' +
-        '<p class="sub" style="margin-top:8px">Discuss, then everyone points at who they think the imposter is. Select the player with the <b>most votes</b>. If it\'s a tie, revote between the tied players.</p></div>' +
+        '<div class="center"><h2>' + t('voteTitle') + '</h2>' +
+        '<p class="sub" style="margin-top:8px" id="vote-help">' + (round.k === 1 ? t('voteOne') : t('voteMany', { k: round.k })) + '</p></div>' +
         '<div class="grid">' + g + '</div>' +
-        '<button class="btn" data-action="result"' + (round.voted == null ? ' disabled' : '') + '>' +
-          (round.voted == null ? 'Select a player' : 'Reveal the imposter') + '</button>' +
-      '</div>';
+        '<button class="btn" data-action="result"' + (need ? ' disabled' : '') + '>' +
+          (need ? t('selectMore', { r: need }) : (round.k === 1 ? t('revealOne') : t('revealMany'))) + '</button></div>';
     },
 
     result: function () {
-      var groupWins = round.voted === round.imposter;
+      var c = caughtCount(), groupWins = c === round.k, w = words();
+      var why = round.k === 1 ? (groupWins ? t('whyYes', { v: round.votes[0] }) : t('whyNo', { v: round.votes[0] })) : t('caught', { c: c, k: round.k });
       return '<div class="screen">' +
         '<div class="banner ' + (groupWins ? 'good' : 'bad') + '" id="winner">' +
-          '<div class="big">' + (groupWins ? 'Group wins!' : 'Imposter wins!') + '</div>' +
-          '<div class="why">Player ' + round.voted + ' was voted out and was ' +
-            (groupWins ? '' : '<b>not</b> ') + 'the imposter.</div>' +
-        '</div>' +
-        '<div class="card center"><div class="label">The imposter was</div>' +
-          '<div style="font-size:40px;font-weight:800" id="imposter-reveal">Player ' + round.imposter + '</div></div>' +
+          '<div class="big">' + (groupWins ? t('groupWins') : round.k === 1 ? t('impWins') : t('impsWin')) + '</div>' +
+          '<div class="why">' + why + '</div></div>' +
+        '<div class="card center"><div class="label">' + (round.k === 1 ? t('impWas') : t('impsWere')) + '</div>' +
+          '<div class="big-name" id="imposter-reveal">' + playerList(round.imposters) + '</div></div>' +
         '<div class="words">' +
-          '<div class="card"><div class="label">Group word</div><div class="w" id="group-word">' + esc(round.groupWord) + '</div></div>' +
-          '<div class="card"><div class="label">Imposter word</div><div class="w" id="imposter-word">' + esc(round.imposterWord) + '</div></div>' +
+          '<div class="card face"><div class="label">' + t('groupWord') + '</div><div class="w" id="group-word">' + esc(w[0]) + '</div></div>' +
+          '<div class="card face"><div class="label">' + t('impWord') + '</div><div class="w" id="imposter-word">' + esc(w[1]) + '</div></div>' +
         '</div>' +
-        '<p class="sub small center" id="pair-cat">From ' + esc(CAT_NAME[round.pairCat]) + '</p>' +
-        scoreboard(round.imposter) +
-        '<button class="btn" data-action="newRound">New round</button>' +
-        '<button class="btn ghost" data-action="home">Change players</button>' +
-      '</div>';
+        '<p class="sub small center" id="pair-cat">' + t('from', { cat: catName(round.pair.cat), level: t(round.pair.level) }) + '</p>' +
+        scoreboard(round.imposters) +
+        '<button class="btn" data-action="newRound">' + t('newRound') + '</button>' +
+        '<button class="btn ghost" data-action="home">' + t('settings') + '</button></div>';
     }
   };
 
   function render() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
     app.innerHTML = topBar() + views[screen]() + (confirmBox ?
-      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-text">' +
-        '<div class="sheet"><p id="confirm-text">' + esc(confirmBox.text) + '</p>' +
-        '<div class="btns"><button class="btn secondary" data-action="confirmNo">Cancel</button>' +
-        '<button class="btn danger" data-action="confirmYes">' + esc(confirmBox.yes) + '</button></div></div>' +
-      '</div>' : '');
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-text"><div class="sheet">' +
+        '<p id="confirm-text">' + esc(confirmBox.text) + '</p><div class="btns">' +
+        '<button class="btn secondary" data-action="confirmNo">' + t('cancel') + '</button>' +
+        '<button class="btn danger" data-action="confirmYes">' + esc(confirmBox.yes) + '</button></div></div></div>' : '');
   }
 
   // ---------------------------------------------------------------------------
@@ -675,12 +841,22 @@
     if (confirmBox && a !== 'confirmYes' && a !== 'confirmNo') return;
 
     switch (a) {
+      case 'lang':
+        lang = el.getAttribute('data-lang') === 'fa' ? 'fa' : 'en'; save(); render(); break;
       case 'inc': case 'dec':
         players = clampPlayers(players + (a === 'inc' ? 1 : -1));
+        imposters = Math.min(imposters, maxImposters(players));
+        save(); render(); break;
+      case 'impInc': case 'impDec':
+        imposters = Math.max(1, Math.min(maxImposters(players), imposters + (a === 'impInc' ? 1 : -1)));
+        save(); render(); break;
+      case 'level':
+        var lv = el.getAttribute('data-level');
+        if (LEVEL_CHOICES.indexOf(lv) >= 0) level = lv;
         save(); render(); break;
       case 'cat':
         var id = el.getAttribute('data-cat');
-        if (id === 'all' || !CAT_NAME[id]) selected = ALL_IDS.slice();          // Everything
+        if (id === 'all' || !CAT[id]) selected = ALL_IDS.slice();                 // Everything
         else if (isAll(selected)) selected = [id];                              // from Everything: just this one
         else if (selected.indexOf(id) >= 0) selected = cleanCats(selected.filter(function (x) { return x !== id; }));
         else selected = cleanCats(selected.concat([id]));                       // all picked = Everything
@@ -697,19 +873,20 @@
         else go('vote', 400);
         break;
       case 'pick':
-        round.voted = parseInt(el.getAttribute('data-p'), 10);
+        var p = parseInt(el.getAttribute('data-p'), 10), at = round.votes.indexOf(p);
+        if (round.k === 1) round.votes = [p];
+        else if (at >= 0) round.votes.splice(at, 1);
+        else if (round.votes.length < round.k) round.votes.push(p);
         render(); break;
       case 'result':
         finishRound(); break;
       case 'home':
         round = null; go('setup'); break;
       case 'quit':
-        askConfirm('End this round? It won\'t count toward the score.', 'End round',
-          function () { round = null; go('setup'); });
+        askConfirm(t('confirmEnd'), t('endRound'), function () { round = null; go('setup'); });
         break;
       case 'reset':
-        askConfirm('Reset the score to zero?', 'Reset',
-          function () { score = blankScore(); save(); render(); });
+        askConfirm(t('confirmReset'), t('reset'), function () { score = blankScore(); save(); render(); });
         break;
       case 'confirmYes':
         var cb = confirmBox && confirmBox.onYes; confirmBox = null;
@@ -723,8 +900,8 @@
   // ---------------------------------------------------------------------------
   // Back button & privacy. Screens are never put in browser history, so "back"
   // can't return to an earlier player's word. A spare history entry catches the
-  // back button during a round: if a word is showing it is hidden (and the turn
-  // passes on), otherwise the current screen simply stays put.
+  // back button during a round: a showing word is hidden (the turn passes on),
+  // otherwise the screen stays put.
   // ---------------------------------------------------------------------------
   var trapArmed = false;
   function armBackTrap() {
@@ -734,18 +911,25 @@
   }
   window.addEventListener('popstate', function () {
     trapArmed = false;
-    if (screen === 'setup') return;        // let back leave the app from the home screen
+    if (screen === 'setup') return;
     try { history.pushState({ imposterTrap: true }, ''); } catch (e) {}
-    // Leave trapArmed false so the next tap pushes a fresh entry with a user
-    // gesture (some browsers skip entries pushed without one).
     if (screen === 'reveal') hideWord(); else render();
   });
-
-  // Hide a showing word if the page is backgrounded or put in the back/forward cache.
   function hideIfLeaving() { if (screen === 'reveal') hideWord(); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) hideIfLeaving(); });
   window.addEventListener('pagehide', hideIfLeaving);
   window.addEventListener('pageshow', function (e) { if (e.persisted) { hideIfLeaving(); render(); } });
+
+  // Installable app (home screen icon + offline play) when served from a website.
+  try {
+    if ((location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) {
+      var link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest';
+      document.head.appendChild(link);
+      var icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-192.png';
+      document.head.appendChild(icon);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  } catch (e) {}
 
   render();
 })();
