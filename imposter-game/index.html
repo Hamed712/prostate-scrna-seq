@@ -158,6 +158,18 @@
   details ol { color: var(--muted); padding-left: 22px; line-height: 1.5; margin: 12px 0 0; font-size: 16px; }
   details li { margin-bottom: 6px; }
 
+  .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat {
+    min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent;
+    background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  }
+  .cat.all { grid-column: 1 / -1; }
+  .cat .cn { font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .cat .cc { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .cat.sel { border-color: var(--accent-2); background: #3730a3; }
+  .cat.sel .cc { color: var(--accent-2); }
+
   .modal {
     position: fixed; inset: 0; z-index: 10; background: rgba(2, 6, 23, .78);
     display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -181,51 +193,142 @@
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // Word pairs: each pair is two similar but different words.
+  // Word pairs by category: each pair is two similar but different words.
   // Which side goes to the group vs. the imposter is randomised every round.
   // ---------------------------------------------------------------------------
-  var PAIRS = [
-    ['Coffee', 'Tea'], ['Cat', 'Dog'], ['Piano', 'Guitar'], ['Apple', 'Pear'],
-    ['Sun', 'Moon'], ['Train', 'Bus'], ['Pizza', 'Burger'], ['Doctor', 'Nurse'],
-    ['Beach', 'Swimming pool'], ['Lion', 'Tiger'], ['Soccer', 'Basketball'], ['Pen', 'Pencil'],
-    ['Book', 'Magazine'], ['Butter', 'Cheese'], ['Rain', 'Snow'], ['Car', 'Motorcycle'],
-    ['Fork', 'Spoon'], ['Shoes', 'Socks'], ['Milk', 'Juice'], ['Chair', 'Sofa'],
-    ['Ocean', 'Lake'], ['Rose', 'Tulip'], ['Bee', 'Wasp'], ['Cake', 'Pie'],
-    ['Hammer', 'Wrench'], ['Mountain', 'Hill'], ['Violin', 'Cello'], ['Pillow', 'Blanket'],
-    ['Knife', 'Scissors'], ['Wolf', 'Fox'], ['Lemon', 'Lime'], ['Teacher', 'Professor'],
-    ['Hospital', 'Pharmacy'], ['Airplane', 'Helicopter'], ['Candle', 'Lamp'], ['Jacket', 'Sweater'],
-    ['Cinema', 'Theater'], ['Chess', 'Checkers'], ['Bread', 'Bagel'], ['Ice cream', 'Frozen yogurt'],
-    ['Shark', 'Dolphin'], ['Window', 'Door'], ['Watch', 'Clock'], ['Wine', 'Beer'],
-    ['Hat', 'Cap'], ['Strawberry', 'Raspberry'], ['Bicycle', 'Scooter'], ['Castle', 'Palace'],
-    ['Ghost', 'Zombie'], ['Pirate', 'Viking'], ['Dentist', 'Surgeon'], ['Tennis', 'Badminton'],
-    ['Honey', 'Syrup'], ['Library', 'Bookstore'], ['Rice', 'Pasta'], ['Ketchup', 'Mustard'],
-    ['Elevator', 'Escalator'], ['Camera', 'Binoculars'], ['Volcano', 'Earthquake'], ['Owl', 'Eagle'],
-    ['Frog', 'Toad'], ['Rabbit', 'Hamster'], ['Wedding', 'Birthday party'], ['Gold', 'Silver'],
-    ['Diamond', 'Pearl'], ['Pumpkin', 'Watermelon'], ['Carrot', 'Radish'], ['Onion', 'Garlic'],
-    ['Salt', 'Sugar'], ['Soap', 'Shampoo'], ['Toothbrush', 'Comb'], ['Mirror', 'Picture frame'],
-    ['Bed', 'Hammock'], ['Tent', 'Cabin'], ['Snowman', 'Scarecrow'], ['Christmas', 'New Year'],
-    ['Wizard', 'Witch'], ['King', 'President'], ['Police officer', 'Firefighter'], ['Chef', 'Waiter'],
-    ['Farm', 'Zoo'], ['Museum', 'Art gallery'], ['Spider', 'Ant'], ['Butterfly', 'Moth'],
-    ['Penguin', 'Polar bear'], ['Horse', 'Donkey'], ['Cow', 'Goat'], ['Crocodile', 'Lizard'],
-    ['Sandwich', 'Hot dog'], ['Sushi', 'Ramen'], ['Taco', 'Burrito'], ['Popcorn', 'Chips'],
-    ['Chocolate', 'Candy'], ['Cookie', 'Cracker'], ['Pancake', 'Waffle'], ['Cereal', 'Oatmeal'],
-    ['Orange', 'Grapefruit'], ['Banana', 'Mango'], ['Cherry', 'Grape'], ['Peanut', 'Almond'],
-    ['Swimming', 'Diving'], ['Skiing', 'Snowboarding'], ['Jogging', 'Hiking'], ['Yoga', 'Pilates'],
-    ['Boxing', 'Wrestling'], ['Golf', 'Bowling'], ['Drum', 'Tambourine'], ['Trumpet', 'Saxophone'],
-    ['Singer', 'Dancer'], ['Painter', 'Photographer'], ['Email', 'Letter'], ['Laptop', 'Tablet'],
-    ['Keyboard', 'Mouse'], ['Television', 'Radio'], ['Headphones', 'Speaker'], ['Umbrella', 'Raincoat'],
-    ['Sunglasses', 'Glasses'], ['Necklace', 'Bracelet'], ['Ring', 'Earring'], ['Backpack', 'Suitcase'],
-    ['Wallet', 'Purse'], ['Map', 'Compass'], ['Rocket', 'Satellite'], ['Planet', 'Star'],
-    ['River', 'Waterfall'], ['Forest', 'Jungle'], ['Cave', 'Tunnel'], ['Bridge', 'Dam'],
-    ['Airport', 'Train station'], ['Hotel', 'Campsite'], ['Restaurant', 'Cafe'], ['Supermarket', 'Market'],
-    ['Gym', 'Stadium'], ['Bathtub', 'Shower'], ['Fridge', 'Freezer'], ['Oven', 'Microwave'],
-    ['Toaster', 'Blender'], ['Broom', 'Mop'], ['Ladder', 'Stairs'], ['Cloud', 'Fog'],
-    ['Thunder', 'Lightning'], ['Rainbow', 'Sunset'], ['Summer', 'Spring'], ['Morning', 'Evening'],
-    ['Dragon', 'Dinosaur'], ['Unicorn', 'Mermaid'], ['Robot', 'Alien'], ['Vampire', 'Werewolf'],
-    ['Detective', 'Spy'], ['Astronaut', 'Pilot'], ['Kite', 'Balloon'], ['Puzzle', 'Board game'],
-    ['Doll', 'Teddy bear'], ['Fireworks', 'Bonfire'], ['Gloves', 'Mittens'], ['Boots', 'Sandals'],
-    ['Tie', 'Scarf'], ['Jeans', 'Shorts'], ['Dress', 'Skirt'], ['Mosquito', 'Fly']
+  var CATEGORIES = [
+    { id: "food", name: "Food & Drink", pairs: [
+      ["Jam", "Jelly"], ["Cupcake", "Muffin"], ["Smoothie", "Milkshake"],
+      ["Kebab", "Gyro"], ["Pickle", "Olive"], ["Fondue", "Hot pot"],
+      ["Nachos", "Cheese fries"], ["Cheesecake", "Tiramisu"], ["Gummy bears", "Jelly beans"],
+      ["Popsicle", "Slushie"], ["Cotton candy", "Marshmallow"], ["Leftovers", "Takeout"],
+      ["Corn dog", "Pigs in a blanket"], ["Mayonnaise", "Sour cream"], ["Wasabi", "Hot sauce"],
+      ["Kombucha", "Sparkling water"], ["Fortune cookie", "Christmas cracker"], ["Brussels sprouts", "Broccoli"],
+      ["Instant noodles", "Cup of soup"], ["Breakfast in bed", "Brunch"], ["Croissant", "Danish"],
+      ["Lasagna", "Moussaka"], ["Espresso", "Energy drink"], ["Frozen pizza", "Microwave dinner"],
+      ["Pineapple pizza", "Chocolate fries"]
+    ] },
+    { id: "animals", name: "Animals", pairs: [
+      ["Alligator", "Crocodile"], ["Llama", "Alpaca"], ["Hedgehog", "Porcupine"],
+      ["Seal", "Walrus"], ["Raccoon", "Possum"], ["Pigeon", "Seagull"],
+      ["Goose", "Duck"], ["Sloth", "Koala"], ["Hamster", "Guinea pig"],
+      ["Chihuahua", "Pug"], ["Jellyfish", "Octopus"], ["Flamingo", "Ostrich"],
+      ["Platypus", "Beaver"], ["Cheetah", "Leopard"], ["Mosquito", "Bed bug"],
+      ["Squirrel", "Chipmunk"], ["Lobster", "Crab"], ["Camel", "Giraffe"],
+      ["Turkey", "Peacock"], ["Honey badger", "Wolverine"], ["Mole", "Groundhog"],
+      ["Gorilla", "Orangutan"], ["Skunk", "Stink bug"], ["Narwhal", "Swordfish"],
+      ["Hyena", "Jackal"]
+    ] },
+    { id: "house", name: "Around the House", pairs: [
+      ["Junk drawer", "Garage"], ["Toilet plunger", "Toilet brush"], ["Lint roller", "Vacuum cleaner"],
+      ["Duct tape", "Super glue"], ["TV remote", "Game controller"], ["Rubber duck", "Bath bomb"],
+      ["Slippers", "Crocs"], ["Air fryer", "Toaster oven"], ["Shower curtain", "Bath mat"],
+      ["Fridge magnet", "Sticky note"], ["Doorbell", "Smoke alarm"], ["Ironing board", "Drying rack"],
+      ["Bunk bed", "Air mattress"], ["Pillow fort", "Tree house"], ["Snooze button", "Alarm clock"],
+      ["Bean bag", "Hammock"], ["Night light", "Lava lamp"], ["Dishwasher", "Washing machine"],
+      ["Mousetrap", "Fly swatter"], ["Toilet paper", "Paper towel"], ["Laundry basket", "Clothes pile on a chair"],
+      ["Garden gnome", "Lawn flamingo"], ["Wi-Fi router", "Extension cord"], ["Spatula", "Ladle"],
+      ["Hair dryer", "Leaf blower"]
+    ] },
+    { id: "people", name: "Jobs & People", pairs: [
+      ["Dentist", "Orthodontist"], ["Magician", "Clown"], ["Lifeguard", "Coast guard"],
+      ["Mime", "Street performer"], ["Personal trainer", "Yoga instructor"], ["Wedding DJ", "Karaoke host"],
+      ["Mail carrier", "Delivery driver"], ["Influencer", "Reality TV star"], ["Sommelier", "Bartender"],
+      ["Tour guide", "Flight attendant"], ["Plumber", "Electrician"], ["Barista", "Ice cream vendor"],
+      ["Life coach", "Therapist"], ["Hairdresser", "Dog groomer"], ["Knight", "Gladiator"],
+      ["Ninja", "Spy"], ["Librarian", "Museum guard"], ["Babysitter", "Zookeeper"],
+      ["Mall Santa", "Theme park mascot"], ["Weather presenter", "News anchor"], ["Detective", "Conspiracy theorist"],
+      ["Lumberjack", "Hipster"], ["Backseat driver", "Driving instructor"], ["Monk", "Hermit"],
+      ["Tooth fairy", "Santa Claus"]
+    ] },
+    { id: "places", name: "Places", pairs: [
+      ["Furniture store", "Maze"], ["Spa", "Sauna"], ["Waiting room", "Elevator"],
+      ["Bowling alley", "Arcade"], ["Laundromat", "Car wash"], ["Escape room", "Haunted house"],
+      ["Water park", "Swimming pool"], ["Casino", "Bingo hall"], ["Nightclub", "School disco"],
+      ["Hospital", "Vet clinic"], ["Cruise ship", "Ferry"], ["Igloo", "Snow fort"],
+      ["Lighthouse", "Windmill"], ["Graveyard", "Wax museum"], ["Tax office", "Post office"],
+      ["Drive-thru", "Ice cream truck"], ["Hot tub", "Ball pit"], ["Space station", "Submarine"],
+      ["Desert island", "Life raft"], ["Prison", "Boarding school"], ["Movie theater", "Planetarium"],
+      ["Petting zoo", "Aquarium"], ["Rooftop bar", "Balcony"], ["Gas station", "Rest stop"],
+      ["Airport security", "Theme park queue"]
+    ] },
+    { id: "fantasy", name: "Movies & Fantasy", pairs: [
+      ["Zombie", "Mummy"], ["Wizard", "Fortune teller"], ["Mermaid", "Siren"],
+      ["Dragon", "Phoenix"], ["Fairy godmother", "Genie"], ["Troll", "Ogre"],
+      ["Superhero", "Bodyguard"], ["Time machine", "Teleporter"], ["Robot butler", "Smart speaker"],
+      ["Alien abduction", "Surprise party"], ["Haunted doll", "Ventriloquist dummy"], ["Treasure map", "Flat-pack instructions"],
+      ["Evil twin", "Clone"], ["Crystal ball", "Magic 8-ball"], ["Invisibility cloak", "Camouflage"],
+      ["Sword fight", "Pillow fight"], ["Love potion", "Energy drink"], ["Kraken", "Loch Ness monster"],
+      ["Yeti", "Bigfoot"], ["Leprechaun", "Garden gnome"], ["Cowboy", "Pirate"],
+      ["Samurai", "Knight in armor"], ["Spaceship", "Hot air balloon"], ["Werewolf", "Very hairy uncle"],
+      ["Villain monologue", "Group project presentation"]
+    ] },
+    { id: "awkward", name: "Awkward Moments", pairs: [
+      ["Wedgie", "Noogie"], ["Bad haircut", "Bad tattoo"], ["Awkward hug", "Failed high five"],
+      ["Walking into a glass door", "Tripping up the stairs"], ["Reply all", "Wrong group chat"], ["Forgetting someone's name", "Waving at a stranger"],
+      ["Food in your teeth", "Toilet paper on your shoe"], ["Singing in the shower", "Singing in the car"], ["Stomach growl", "Squeaky chair"],
+      ["Accidental selfie", "Butt dial"], ["Mullet", "Comb-over"], ["Dad jokes", "Puns"],
+      ["Socks with sandals", "Fanny pack"], ["Elbow bump", "Fist bump"], ["School photo", "Passport photo"],
+      ["Ex at a party", "Teacher at the supermarket"], ["Cringe dancing", "Air guitar"], ["Pocket lint", "Belly button fluff"],
+      ["Losing your phone", "Losing your keys"], ["Talking in your sleep", "Sleepwalking"], ["Spilling coffee", "Spilling red wine"],
+      ["Left on read", "Ghosted"], ["Saying \"you too\" to a waiter", "Laughing at your own joke"], ["Sneezing in silence", "Hiccups in a meeting"],
+      ["Fake laugh", "Polite nod"]
+    ] },
+    { id: "hobbies", name: "Sports & Hobbies", pairs: [
+      ["Curling", "Bowling"], ["Sumo wrestling", "Arm wrestling"], ["Synchronized swimming", "Water aerobics"],
+      ["Knitting", "Crochet"], ["Karaoke", "Lip sync battle"], ["Skateboarding", "Rollerblading"],
+      ["Fishing", "Bird watching"], ["Ping pong", "Air hockey"], ["Darts", "Archery"],
+      ["Paintball", "Laser tag"], ["Marathon", "Hot dog eating contest"], ["Trampoline", "Bouncy castle"],
+      ["Hula hoop", "Jump rope"], ["Tug of war", "Limbo"], ["Golf", "Mini golf"],
+      ["Chess", "Poker"], ["Sudoku", "Crossword"], ["Surfing", "Paddleboarding"],
+      ["Gardening", "Mowing the lawn"], ["Scrapbooking", "Collage"], ["Rock climbing", "Climbing a tree"],
+      ["Juggling", "Plate spinning"], ["Ballet", "Figure skating"], ["Video games", "Board games"],
+      ["Cheerleader", "Mascot"]
+    ] },
+    { id: "body", name: "Body & Health", pairs: [
+      ["Burp", "Hiccup"], ["Sneeze", "Cough"], ["Snoring", "Teeth grinding"],
+      ["Goosebumps", "Shivers"], ["Brain freeze", "Headache"], ["Belly button", "Earlobe"],
+      ["Pimple", "Mosquito bite"], ["Toenail", "Fingernail"], ["Unibrow", "Mustache"],
+      ["Sweaty palms", "Butterflies in your stomach"], ["Morning breath", "Garlic breath"], ["Six-pack", "Dad bod"],
+      ["Wisdom tooth", "Baby tooth"], ["Elbow", "Knee"], ["Dimples", "Freckles"],
+      ["Bad hair day", "Bed head"], ["Sunburn", "Fake tan"], ["Stubbed toe", "Paper cut"],
+      ["Cramp", "Pins and needles"], ["Yawn", "Stretch"], ["Eye roll", "Side-eye"],
+      ["Funny bone", "Tickle spot"], ["Hangover", "Food coma"], ["Back crack", "Knuckle crack"],
+      ["Nap", "Daydream"]
+    ] },
+    { id: "tech", name: "Internet & Tech", pairs: [
+      ["Selfie", "Group photo"], ["Meme", "GIF"], ["Emoji", "Sticker"],
+      ["Podcast", "Audiobook"], ["Unboxing video", "Tutorial video"], ["Password", "Security question"],
+      ["Software update", "Terms and conditions"], ["Autocorrect", "Spell check"], ["Low battery", "No Wi-Fi"],
+      ["Captcha", "Password reset"], ["Spam email", "Robocall"], ["Voice note", "Voicemail"],
+      ["Video call", "Phone call"], ["Livestream", "Webinar"], ["Dating app", "Job interview"],
+      ["Binge-watching", "Doomscrolling"], ["Profile picture", "Avatar"], ["Hashtag", "Caption"],
+      ["Viral dance", "Flash mob"], ["Smartwatch", "Fitness tracker"], ["Screenshot", "Screen recording"],
+      ["Loading screen", "Buffering"], ["Phone case", "Screen protector"], ["Group chat", "Family dinner"],
+      ["Cookie banner", "Pop-up ad"]
+    ] },
+    { id: "party", name: "Parties & Holidays", pairs: [
+      ["Baby shower", "Gender reveal"], ["Birthday cake", "Wedding cake"], ["New Year's resolution", "Diet plan"],
+      ["Secret Santa", "White elephant"], ["Halloween costume", "Pajamas"], ["Fireworks", "Sparklers"],
+      ["Piñata", "Punching bag"], ["Surprise party", "Intervention"], ["Party hat", "Crown"],
+      ["Confetti", "Glitter"], ["Karaoke night", "Open mic"], ["Wedding speech", "Office toast"],
+      ["Thanksgiving dinner", "Christmas dinner"], ["Valentine's Day", "Anniversary"], ["Easter egg hunt", "Treasure hunt"],
+      ["Prom", "Office party"], ["Road trip", "Family vacation"], ["Pool party", "Water balloon fight"],
+      ["Bonfire", "Barbecue"], ["Costume party", "Masquerade ball"], ["Limo", "Party bus"],
+      ["Last-minute gift", "Regift"], ["Slumber party", "Camping trip"], ["Ugly sweater", "Matching family pajamas"],
+      ["Birthday song", "Fire alarm"]
+    ] }
   ];
+  var ALL = 'all';
+  var PAIRS = [];  // flat list: { id: 'food:0', cat: 'food', words: [a, b] }
+  var CAT_NAME = {};
+  CATEGORIES.forEach(function (c) {
+    CAT_NAME[c.id] = c.name;
+    c.pairs.forEach(function (w, i) { PAIRS.push({ id: c.id + ':' + i, cat: c.id, words: w }); });
+  });
+  var PAIR_BY_ID = {};
+  PAIRS.forEach(function (p) { PAIR_BY_ID[p.id] = p; });
+  function poolFor(cat) { return PAIRS.filter(function (p) { return cat === ALL || p.cat === cat; }); }
 
   var MIN_PLAYERS = 3, MAX_PLAYERS = 10, DEFAULT_PLAYERS = 6, CLUE_ROUNDS = 2;
   var STORE_KEY = 'imposterWordGame.v1';
@@ -240,12 +343,6 @@
       return buf[0] % n;
     }
     return Math.floor(Math.random() * n);
-  }
-  function shuffle(a) {
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = randInt(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -278,42 +375,36 @@
     score.rounds = saved.score.rounds | 0;
     for (var si = 0; si < MAX_PLAYERS; si++) score.players[si] = saved.score.players[si] | 0;
   }
-  var deck = validDeck(saved.deck) ? saved.deck.slice() : [];
-  var lastPair = typeof saved.lastPair === 'number' ? saved.lastPair : -1;
+  var category = saved.category === ALL || CAT_NAME[saved.category] ? saved.category : ALL;
+  var used = {};            // ids of pairs already played (since their pool last reset)
+  if (Array.isArray(saved.used)) saved.used.forEach(function (id) { if (PAIR_BY_ID[id]) used[id] = true; });
+  var lastPair = PAIR_BY_ID[saved.lastPair] ? saved.lastPair : null;
 
-  function validDeck(d) {
-    if (!Array.isArray(d) || saved.pairCount !== PAIRS.length) return false;
-    var seen = {};
-    for (var i = 0; i < d.length; i++) {
-      var x = d[i];
-      if (typeof x !== 'number' || x < 0 || x >= PAIRS.length || x % 1 || seen[x]) return false;
-      seen[x] = true;
-    }
-    return true;
-  }
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        players: players, score: score, deck: deck, lastPair: lastPair, pairCount: PAIRS.length
+        players: players, score: score, category: category, used: Object.keys(used), lastPair: lastPair
       }));
     } catch (e) { /* storage unavailable (e.g. private mode): game still works */ }
   }
 
-  // Draw the next pair. Every pair is used once before any repeats; when the
-  // deck is reshuffled, the pair just played is never first in the new deck.
+  function unusedIn(cat) { return poolFor(cat).filter(function (p) { return !used[p.id]; }); }
+
+  // Draw a random pair from the chosen category that hasn't been played yet.
+  // Once every pair in it has been played, that category starts over, and the
+  // pair just played is never drawn twice in a row.
   function drawPair() {
-    if (!deck.length) {
-      deck = [];
-      for (var i = 0; i < PAIRS.length; i++) deck.push(i);
-      shuffle(deck);
-      var top = deck.length - 1;
-      if (deck.length > 1 && deck[top] === lastPair) {
-        var j = randInt(top); deck[top] = deck[j]; deck[j] = lastPair;
-      }
+    var fresh = unusedIn(category);
+    if (!fresh.length) {
+      var pool = poolFor(category);
+      pool.forEach(function (p) { delete used[p.id]; });
+      fresh = pool.length > 1 ? pool.filter(function (p) { return p.id !== lastPair; }) : pool;
     }
-    lastPair = deck.pop();
+    var pick = fresh[randInt(fresh.length)];
+    used[pick.id] = true;
+    lastPair = pick.id;
     save();
-    return lastPair;
+    return pick;
   }
 
   // ---------------------------------------------------------------------------
@@ -331,12 +422,14 @@
   }
 
   function startRound() {
-    var pair = PAIRS[drawPair()];
+    var pair = drawPair();
     var flip = randInt(2) === 1;
     round = {
       n: players,
-      groupWord: flip ? pair[1] : pair[0],
-      imposterWord: flip ? pair[0] : pair[1],
+      category: category,
+      pairCat: pair.cat,
+      groupWord: flip ? pair.words[1] : pair.words[0],
+      imposterWord: flip ? pair.words[0] : pair.words[1],
       imposter: randInt(players) + 1,
       starter: randInt(players) + 1,
       current: 1,
@@ -427,7 +520,14 @@
 
   var views = {
     setup: function () {
-      var left = deck.length || PAIRS.length;
+      var left = unusedIn(category).length || poolFor(category).length, total = poolFor(category).length;
+      var cats = '<button class="cat all' + (category === ALL ? ' sel' : '') + '" data-action="cat" data-cat="all" aria-pressed="' + (category === ALL) + '">' +
+        '<span class="cn">Everything</span><span class="cc">Random mix of all ' + PAIRS.length + ' pairs</span></button>';
+      CATEGORIES.forEach(function (c) {
+        var sel = category === c.id;
+        cats += '<button class="cat' + (sel ? ' sel' : '') + '" data-action="cat" data-cat="' + c.id + '" aria-pressed="' + sel + '">' +
+          '<span class="cn">' + esc(c.name) + '</span><span class="cc">' + c.pairs.length + ' pairs</span></button>';
+      });
       return '<div class="screen">' +
         '<div><h1>Imposter</h1>' +
         '<p class="sub">A pass-the-phone word game. Everyone gets the same secret word, except one player, who gets a similar one. Find the imposter!</p></div>' +
@@ -440,17 +540,19 @@
           '</div>' +
           '<p class="sub small center" style="margin-top:8px">' + (players - 1) + ' share a word · 1 imposter has a different one</p>' +
         '</div>' +
+        '<div class="card"><div class="label">Category</div><div class="cats" id="cats">' + cats + '</div></div>' +
         '<button class="btn" data-action="start">Start round</button>' +
         (score.rounds > 0 ? scoreboard() +
           '<button class="link" data-action="reset" style="align-self:center">Reset score</button>' : '') +
         '<details class="card"><summary>How to play</summary><ol>' +
+          '<li>Pick a category, or <b>Everything</b> for a random mix.</li>' +
           '<li>Pass the phone around. Each player taps their number, memorises their word, then taps <b>Hide</b>.</li>' +
           '<li>Nobody is told who the imposter is. The imposter doesn\'t know it either!</li>' +
           '<li>Starting from the chosen player and going around in order, everyone says <b>one word</b> as a clue, for <b>2 rounds</b>.</li>' +
           '<li>Vote on who has the different word. Select the player with the most votes.</li>' +
           '<li>The group wins only if they voted out the imposter.</li>' +
         '</ol></details>' +
-        '<p class="sub small center" id="deck-left">' + left + ' of ' + PAIRS.length + ' word pairs left before any repeat</p>' +
+        '<p class="sub small center" id="deck-left">' + left + ' of ' + total + ' pairs left in ' + esc(category === ALL ? 'Everything' : CAT_NAME[category]) + ' before any repeat</p>' +
       '</div>';
     },
 
@@ -485,7 +587,8 @@
       }
       var r = round.clueRound, final = r >= CLUE_ROUNDS;
       return '<div class="screen center">' +
-        '<p class="sub">Everyone has seen their word.</p>' +
+        '<p class="sub">Everyone has seen their word.' +
+          (round.category === ALL ? '' : ' Category: <b>' + esc(CAT_NAME[round.category]) + '</b>') + '</p>' +
         '<h2 id="starter">Player ' + s + ' starts</h2>' +
         '<div class="card stack">' +
           '<div class="label" id="clue-round" style="margin:0">Clue round ' + r + ' of ' + CLUE_ROUNDS + '</div>' +
@@ -528,6 +631,7 @@
           '<div class="card"><div class="label">Group word</div><div class="w" id="group-word">' + esc(round.groupWord) + '</div></div>' +
           '<div class="card"><div class="label">Imposter word</div><div class="w" id="imposter-word">' + esc(round.imposterWord) + '</div></div>' +
         '</div>' +
+        '<p class="sub small center" id="pair-cat">From ' + esc(CAT_NAME[round.pairCat]) + '</p>' +
         scoreboard(round.imposter) +
         '<button class="btn" data-action="newRound">New round</button>' +
         '<button class="btn ghost" data-action="home">Change players</button>' +
@@ -558,6 +662,10 @@
     switch (a) {
       case 'inc': case 'dec':
         players = clampPlayers(players + (a === 'inc' ? 1 : -1));
+        save(); render(); break;
+      case 'cat':
+        category = el.getAttribute('data-cat');
+        if (category !== ALL && !CAT_NAME[category]) category = ALL;
         save(); render(); break;
       case 'start': case 'newRound':
         startRound(); break;
